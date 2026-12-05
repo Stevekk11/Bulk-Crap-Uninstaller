@@ -1,0 +1,19 @@
+<Project>
+	<!-- JetBrains Rider sets $(VsInstallRoot) to Rider's tools directory, which has no VC\Tools\MSVC folder.
+	     Override GetVCInstallPath when UseWinUI=true so C# XamlCompiler skips enumerating a missing MSVC directory. -->
+	<Target Name="GetVCInstallPath"
+	        Condition="'$(UseWinUI)' == 'true' and '$(VCInstallPath32)' == '' and '$(VCInstallPath64)' == '' and (('$(VCToolsInstallDir)' != '') or ('$(VsInstallRoot)' != '' and Exists('$(VsInstallRoot)\VC\Tools\MSVC')))">
+		<GetLatestMSVCVersion MSVCDirectoryPath="$(VsInstallRoot)\VC\Tools\MSVC" Condition="'$(VCToolsInstallDir)' == '' and '$(VsInstallRoot)' != ''">
+			<Output TaskParameter="LatestMSVCVersion" PropertyName="LatestMSVCVersion" />
+		</GetLatestMSVCVersion>
+		<PropertyGroup Condition="'$(VCToolsInstallDir)' == '' and '$(VsInstallRoot)' != ''">
+			<VCToolsInstallDir Condition="'$(VCToolsInstallDir)' == ''">$(VsInstallRoot)\VC\Tools\MSVC\$(LatestMSVCVersion)\</VCToolsInstallDir>
+		</PropertyGroup>
+		<PropertyGroup Condition="'$(VCToolsInstallDir)' != ''">
+			<_VCInstallPathHostArchitecture Condition="'$(PROCESSOR_ARCHITECTURE)' == 'x86'">X86</_VCInstallPathHostArchitecture>
+			<_VCInstallPathHostArchitecture Condition="'$(PROCESSOR_ARCHITECTURE)' != 'x86'">X64</_VCInstallPathHostArchitecture>
+			<VCInstallPath32>$(VCToolsInstallDir)bin\Host$(_VCInstallPathHostArchitecture)\x86\vcmeta.dll</VCInstallPath32>
+			<VCInstallPath64>$(VCToolsInstallDir)bin\Host$(_VCInstallPathHostArchitecture)\x64\vcmeta.dll</VCInstallPath64>
+		</PropertyGroup>
+	</Target>
+</Project>
