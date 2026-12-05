@@ -10,20 +10,82 @@ using Klocman;
 using Klocman.WinUI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace UninstallerAutomatizer
 {
-    public sealed partial class MainWindow : Window
+    public sealed class MainWindow : Window
     {
         private readonly UninstallHandler _handler;
         private readonly DateTime _timeSinceStart;
         private readonly DispatcherQueueTimer _closeTimer;
+        private readonly TextBox StatusTextBox;
+        private readonly CheckBox ShowWindowCheckBox;
+        private readonly Button PauseButton;
+        private readonly Button ResumeButton;
+        private readonly Button AbortButton;
         private bool _started;
 
         public MainWindow()
         {
             _handler = new UninstallHandler();
-            InitializeComponent();
+            Title = "Uninstaller Automatizer";
+
+            var root = new Grid
+            {
+                RowSpacing = 8,
+                Padding = new Thickness(12)
+            };
+            if (Application.Current.Resources.TryGetValue("ApplicationPageBackgroundThemeBrush", out var bg) && bg is Brush bgBrush)
+                root.Background = bgBrush;
+
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            StatusTextBox = new TextBox
+            {
+                IsReadOnly = true,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap
+            };
+            ScrollViewer.SetVerticalScrollBarVisibility(StatusTextBox, ScrollBarVisibility.Auto);
+            Grid.SetRow(StatusTextBox, 0);
+            root.Children.Add(StatusTextBox);
+
+            var footer = new Grid { ColumnSpacing = 8 };
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetRow(footer, 1);
+
+            ShowWindowCheckBox = new CheckBox
+            {
+                Content = "Show automated window",
+                IsChecked = false
+            };
+            ShowWindowCheckBox.Checked += ShowWindowCheckBox_Changed;
+            ShowWindowCheckBox.Unchecked += ShowWindowCheckBox_Changed;
+            Grid.SetColumn(ShowWindowCheckBox, 0);
+            footer.Children.Add(ShowWindowCheckBox);
+
+            PauseButton = new Button { Content = "Pause" };
+            PauseButton.Click += PauseButton_Click;
+            Grid.SetColumn(PauseButton, 1);
+            footer.Children.Add(PauseButton);
+
+            ResumeButton = new Button { Content = "Resume", Visibility = Visibility.Collapsed };
+            ResumeButton.Click += ResumeButton_Click;
+            Grid.SetColumn(ResumeButton, 1);
+            footer.Children.Add(ResumeButton);
+
+            AbortButton = new Button { Content = "Abort" };
+            AbortButton.Click += AbortButton_Click;
+            Grid.SetColumn(AbortButton, 2);
+            footer.Children.Add(AbortButton);
+
+            root.Children.Add(footer);
+            Content = root;
 
             var appWin = this.GetAppWindow();
             appWin?.Resize(new Windows.Graphics.SizeInt32(480, 260));

@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project="..\WinUI.props" />
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<AssemblyName>BCUninstaller</AssemblyName>
@@ -11,6 +10,7 @@
 		<ApplicationIcon>Resources\logo.ico</ApplicationIcon>
 		<StartupObject>BulkCrapUninstaller.EntryPoint</StartupObject>
 	</PropertyGroup>
+	<Import Project="..\WinUI.props" />
 
 	<ItemGroup>
 		<Content Include="..\..\NOTICE">

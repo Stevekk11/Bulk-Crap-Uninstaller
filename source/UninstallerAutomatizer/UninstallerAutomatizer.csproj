@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project="..\WinUI.props" />
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
@@ -8,7 +7,13 @@
 
 		<ApplicationIcon>icon.ico</ApplicationIcon>
 		<StartupObject>UninstallerAutomatizer.Program</StartupObject>
+
+		<!-- Share output dir with BCUninstaller without overwriting BCUninstaller's resources.pri -->
+		<AppxGeneratePriEnabled>false</AppxGeneratePriEnabled>
+		<EnablePriGenTooling>false</EnablePriGenTooling>
+		<EnableDefaultWindowsAppSdkContentItems>false</EnableDefaultWindowsAppSdkContentItems>
 	</PropertyGroup>
+	<Import Project="..\WinUI.props" />
 
 	<ItemGroup>
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />

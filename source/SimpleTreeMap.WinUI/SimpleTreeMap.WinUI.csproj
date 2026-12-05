@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-	<Import Project="..\WinUI.props" />
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
 		<RootNamespace>SimpleTreeMap.WinUI</RootNamespace>
 		<AssemblyTitle>WinUI 3 TreeMap control</AssemblyTitle>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	</PropertyGroup>
+	<Import Project="..\WinUI.props" />
 
 	<ItemGroup>
 		<ProjectReference Include="..\SimpleTreeMap\SimpleTreeMap.csproj" />

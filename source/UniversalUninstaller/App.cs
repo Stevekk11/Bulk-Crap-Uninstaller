@@ -1,9 +1,10 @@
 using System.IO;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace UniversalUninstaller
 {
-    public partial class App : Application
+    public sealed class App : Application
     {
         private readonly DirectoryInfo _targetDirectory;
         private UninstallSelectionWindow _window;
@@ -14,11 +15,11 @@ namespace UniversalUninstaller
         public App(DirectoryInfo targetDirectory)
         {
             _targetDirectory = targetDirectory;
-            InitializeComponent();
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
+            Resources.MergedDictionaries.Add(new XamlControlsResources());
             _window = new UninstallSelectionWindow(_targetDirectory);
             _window.Closed += (_, _) =>
             {

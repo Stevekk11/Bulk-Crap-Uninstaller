@@ -1,18 +1,15 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace UninstallerAutomatizer
 {
-    public partial class App : Application
+    public sealed class App : Application
     {
         private Window _window;
 
-        public App()
-        {
-            InitializeComponent();
-        }
-
         protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
+            Resources.MergedDictionaries.Add(new XamlControlsResources());
             _window = new MainWindow();
             _window.Activate();
         }

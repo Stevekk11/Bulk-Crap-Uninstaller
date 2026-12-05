@@ -8,8 +8,8 @@ using Klocman.IO;
 using Klocman.Tools;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace UniversalUninstaller
 {
@@ -56,8 +56,9 @@ namespace UniversalUninstaller
         private readonly TextBlock _nameText;
         private readonly TextBlock _sizeText;
 
-        public TreeEntryRowPresenter()
+        public TreeEntryRowPresenter(TreeEntryNodeViewModel vm)
         {
+            DataContext = vm;
             ColumnSpacing = 8;
             Padding = new Thickness(0, 2, 8, 2);
             ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -83,24 +84,17 @@ namespace UniversalUninstaller
             Children.Add(_nameText);
             Children.Add(_sizeText);
 
-            DataContextChanged += OnDataContextChanged;
+            _checkBox.IsChecked = vm.IsChecked;
+            _icon.Glyph = vm.IconGlyph;
+            _nameText.Text = vm.Name;
+            _sizeText.Text = vm.SizeText;
+            ToolTipService.SetToolTip(this, vm.FullName);
+
+            vm.PropertyChanged += Vm_PropertyChanged;
             DoubleTapped += OnDoubleTapped;
         }
 
-        private TreeEntryNodeViewModel Vm => DataContext as TreeEntryNodeViewModel;
-
-        private void OnDataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
-        {
-            if (Vm == null) return;
-            _checkBox.IsChecked = Vm.IsChecked;
-            _icon.Glyph = Vm.IconGlyph;
-            _nameText.Text = Vm.Name;
-            _sizeText.Text = Vm.SizeText;
-            ToolTipService.SetToolTip(this, Vm.FullName);
-
-            Vm.PropertyChanged -= Vm_PropertyChanged;
-            Vm.PropertyChanged += Vm_PropertyChanged;
-        }
+        public TreeEntryNodeViewModel Vm => DataContext as TreeEntryNodeViewModel;
 
         private void Vm_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
@@ -122,8 +116,8 @@ namespace UniversalUninstaller
             {
                 foreach (var child in node.Children)
                 {
-                    if (child.Content is TreeEntryNodeViewModel childVm)
-                        childVm.IsChecked = true;
+                    if (child.Content is TreeEntryRowPresenter p && p.Vm != null)
+                        p.Vm.IsChecked = true;
                     PropagateCheckState(child, true);
                 }
             }
@@ -132,8 +126,8 @@ namespace UniversalUninstaller
                 var parent = node.Parent;
                 while (parent != null)
                 {
-                    if (parent.Content is TreeEntryNodeViewModel pVm && pVm.IsChecked)
-                        pVm.IsChecked = false;
+                    if (parent.Content is TreeEntryRowPresenter p && p.Vm != null && p.Vm.IsChecked)
+                        p.Vm.IsChecked = false;
                     parent = parent.Parent;
                 }
             }
@@ -156,9 +150,10 @@ namespace UniversalUninstaller
         }
     }
 
-    public sealed partial class TargetListControl : UserControl
+    public sealed class TargetListControl : UserControl
     {
         private static readonly dynamic FileSystemObject;
+        private readonly TreeView FilesTreeView;
 
         static TargetListControl()
         {
@@ -175,7 +170,39 @@ namespace UniversalUninstaller
 
         public TargetListControl()
         {
-            InitializeComponent();
+            var root = new Grid { RowSpacing = 8 };
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+            var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            var btnSelectAll = new Button { Content = "Select all" };
+            btnSelectAll.Click += SelectAllButton_Click;
+            var btnExpandAll = new Button { Content = "Expand all" };
+            btnExpandAll.Click += ExpandAllButton_Click;
+            var btnCollapseAll = new Button { Content = "Collapse all" };
+            btnCollapseAll.Click += CollapseAllButton_Click;
+            toolbar.Children.Add(btnSelectAll);
+            toolbar.Children.Add(btnExpandAll);
+            toolbar.Children.Add(btnCollapseAll);
+            Grid.SetRow(toolbar, 0);
+            root.Children.Add(toolbar);
+
+            FilesTreeView = new TreeView
+            {
+                CanReorderItems = false,
+                CanDragItems = false,
+                SelectionMode = TreeViewSelectionMode.None,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4)
+            };
+            if (Application.Current.Resources.TryGetValue("ControlStrokeColorDefaultBrush", out var stroke) && stroke is Brush strokeBrush)
+                FilesTreeView.BorderBrush = strokeBrush;
+
+            FilesTreeView.Expanding += FilesTreeView_Expanding;
+            Grid.SetRow(FilesTreeView, 1);
+            root.Children.Add(FilesTreeView);
+
+            Content = root;
         }
 
         public void Populate(DirectoryInfo rootDirectory)
@@ -186,7 +213,7 @@ namespace UniversalUninstaller
             LoadChildren(rootNode);
             rootNode.IsExpanded = true;
 
-            if (rootNode.Children.All(c => c.Content is TreeEntryNodeViewModel vm && vm.Entry.IsDirectory))
+            if (rootNode.Children.All(c => c.Content is TreeEntryRowPresenter p && p.Vm != null && p.Vm.Entry.IsDirectory))
             {
                 foreach (var child in rootNode.Children)
                 {
@@ -206,9 +233,10 @@ namespace UniversalUninstaller
                 catch { hasChildren = false; }
             }
 
+            var presenter = new TreeEntryRowPresenter(vm);
             var node = new TreeViewNode
             {
-                Content = vm,
+                Content = presenter,
                 HasUnrealizedChildren = hasChildren
             };
             vm.Node = node;
@@ -217,7 +245,7 @@ namespace UniversalUninstaller
 
         private void LoadChildren(TreeViewNode node)
         {
-            if (node.Content is not TreeEntryNodeViewModel vm || vm.ChildrenLoaded)
+            if (node.Content is not TreeEntryRowPresenter presenter || presenter.Vm is not TreeEntryNodeViewModel vm || vm.ChildrenLoaded)
                 return;
 
             vm.ChildrenLoaded = true;
@@ -275,7 +303,7 @@ namespace UniversalUninstaller
 
         private static IEnumerable<FileSystemInfo> GetSelectedItems(TreeViewNode node)
         {
-            if (node.Content is not TreeEntryNodeViewModel vm)
+            if (node.Content is not TreeEntryRowPresenter presenter || presenter.Vm is not TreeEntryNodeViewModel vm)
                 return Enumerable.Empty<FileSystemInfo>();
 
             if (vm.IsChecked)
@@ -292,8 +320,8 @@ namespace UniversalUninstaller
 
         private static void SetCheckRecursive(TreeViewNode node, bool value)
         {
-            if (node.Content is TreeEntryNodeViewModel vm)
-                vm.IsChecked = value;
+            if (node.Content is TreeEntryRowPresenter presenter && presenter.Vm != null)
+                presenter.Vm.IsChecked = value;
             foreach (var c in node.Children)
                 SetCheckRecursive(c, value);
         }

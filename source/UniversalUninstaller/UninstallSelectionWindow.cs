@@ -5,18 +5,59 @@ using Klocman.Forms;
 using Klocman.Tools;
 using Klocman.WinUI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using UniversalUninstaller.Properties;
 
 namespace UniversalUninstaller
 {
-    public sealed partial class UninstallSelectionWindow : Window
+    public sealed class UninstallSelectionWindow : Window
     {
+        private readonly TargetListControl TargetList;
+        private readonly Button DeleteButton;
+        private readonly Button CancelButton;
+
         public bool WasCancelled { get; private set; }
         public bool DeleteFailed { get; private set; }
 
         public UninstallSelectionWindow(DirectoryInfo target)
         {
-            InitializeComponent();
+            var root = new Grid
+            {
+                RowSpacing = 12,
+                Padding = new Thickness(14)
+            };
+            if (Application.Current.Resources.TryGetValue("ApplicationPageBackgroundThemeBrush", out var bg) && bg is Brush bgBrush)
+                root.Background = bgBrush;
+
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            TargetList = new TargetListControl();
+            Grid.SetRow(TargetList, 0);
+            root.Children.Add(TargetList);
+
+            var buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+            DeleteButton = new Button { Content = "Delete" };
+            if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var accentStyle) && accentStyle is Style style)
+                DeleteButton.Style = style;
+            DeleteButton.Click += DeleteButton_Click;
+
+            CancelButton = new Button { Content = "Cancel" };
+            CancelButton.Click += CancelButton_Click;
+
+            buttons.Children.Add(DeleteButton);
+            buttons.Children.Add(CancelButton);
+            Grid.SetRow(buttons, 1);
+            root.Children.Add(buttons);
+
+            Content = root;
+
             var appWin = this.GetAppWindow();
             appWin?.Resize(new Windows.Graphics.SizeInt32(680, 480));
             this.SetWindowIconFromEntryExe();
