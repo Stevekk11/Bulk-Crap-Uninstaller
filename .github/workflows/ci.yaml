@@ -1,58 +1,93 @@
 name: CI
 
-on: 
+on:
   push:
     branches:
-    - master
+      - master
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-
   build:
     runs-on: windows-2022
 
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-    
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-    - name: Restore
-      run: msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
-    
-    - name: Build
-      run: >
-           msbuild source\BulkCrapUninstaller.sln /t:Build /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
-    - name: Publish
-      run: >
-           msbuild source\BulkCrapUninstaller\BulkCrapUninstaller.csproj /t:Publish /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
-           /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=True /p:RuntimeIdentifier=win-x64 /p:PublishReadyToRun=false /p:PublishTrimmed=False
-           /p:PublishProtocol=FileSystem /p:PublishDir="${{ github.workspace }}\bin\publish\win-x64"
+      - name: Restore
+        run: msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
 
-    - name: Build launcher
-      run: >
-           msbuild "source\BCU-launcher\BCU-launcher.vcxproj" /t:Build /p:Configuration=Release /p:Platform=Win32 /m /verbosity:minimal
+      - name: Build
+        run: >
+          msbuild source\BulkCrapUninstaller.sln /t:Build /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
 
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-      with:
-        name: ${{ github.event.repository.name }}_${{ github.sha }}
-        path: bin\publish
+      - name: Publish x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $publishRoot = "${{ github.workspace }}\bin\publish"
+          $publishDir = "$publishRoot\win-x64"
+          $projects = @(
+            'source\BCU-console\BCU-console.csproj',
+            'source\OculusHelper\OculusHelper.csproj',
+            'source\ScriptHelper\ScriptHelper.csproj',
+            'source\SteamHelper\SteamHelper.csproj',
+            'source\StoreAppHelper\StoreAppHelper.csproj',
+            'source\UninstallerAutomatizer\UninstallerAutomatizer.csproj',
+            'source\UniversalUninstaller\UniversalUninstaller.csproj',
+            'source\WinUpdateHelper\WinUpdateHelper.csproj',
+            'source\BulkCrapUninstaller\BulkCrapUninstaller.csproj'
+          )
+          foreach ($proj in $projects) {
+            msbuild $proj /t:Publish /p:Configuration=Release /p:Platform=x64 /verbosity:minimal `
+              /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=True /p:RuntimeIdentifier=win-x64 `
+              /p:TargetFramework=net8.0-windows10.0.19041.0 /p:PublishReadyToRun=false /p:PublishTrimmed=False `
+              /p:PublishProtocol=FileSystem "/p:PublishDir=$publishDir"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
-    - name: Test
-      run: >
-           dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
-           --configuration Release
-           -p:Platform=x64
-           --logger "trx;LogFileName=BulkCrapUninstallerTests.trx"
-           --results-directory "${{ github.workspace }}\TestResults"
+      - name: Build launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          msbuild source\BulkCrapUninstaller.sln /t:BCU-launcher /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    - name: Upload test results
-      if: always()
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-      with:
-        name: windows-test-results_${{ github.sha }}
-        path: TestResults\*.trx
-        if-no-files-found: warn
+      - name: Stage portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $publishRoot = "${{ github.workspace }}\bin\publish"
+          $publishDir = "$publishRoot\win-x64"
+          Copy-Item "${{ github.workspace }}\bin\launcher\BCU-launcher.exe" "$publishRoot\BCUninstaller.exe" -Force
+          foreach ($doc in @('BCU_manual.html', 'Licence.txt', 'PrivacyPolicy.txt', 'NOTICE')) {
+            if (Test-Path "$publishDir\$doc") {
+              Copy-Item "$publishDir\$doc" "$publishRoot\$doc" -Force
+            }
+          }
+          Get-ChildItem -Path $publishRoot -Filter *.pdb -Recurse | Remove-Item -Force
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ github.event.repository.name }}_${{ github.sha }}
+          path: bin\publish
+
+      - name: Test
+        run: >
+          dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
+          --configuration Release
+          -p:Platform=x64
+          --logger "trx;LogFileName=BulkCrapUninstallerTests.trx"
+          --results-directory "${{ github.workspace }}\TestResults"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-test-results_${{ github.sha }}
+          path: TestResults\*.trx
+          if-no-files-found: warn

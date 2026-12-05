@@ -1,0 +1,136 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2022
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+
+      - name: Restore solution
+        run: msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+
+      - name: Build and test (Release x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          msbuild source\BulkCrapUninstaller.sln /t:Build /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj --configuration Release -p:Platform=x64 --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish executables (x64 & ARM64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $publishRoot = "${{ github.workspace }}\bin\publish"
+          if (Test-Path $publishRoot) { Remove-Item $publishRoot -Recurse -Force }
+          if (Test-Path "${{ github.workspace }}\bin\launcher") { Remove-Item "${{ github.workspace }}\bin\launcher" -Recurse -Force }
+
+          # Publish BulkCrapUninstaller last so its resources.pri is not overwritten by helper UI apps.
+          $projects = @(
+            'source\BCU-console\BCU-console.csproj',
+            'source\OculusHelper\OculusHelper.csproj',
+            'source\ScriptHelper\ScriptHelper.csproj',
+            'source\SteamHelper\SteamHelper.csproj',
+            'source\StoreAppHelper\StoreAppHelper.csproj',
+            'source\UninstallerAutomatizer\UninstallerAutomatizer.csproj',
+            'source\UniversalUninstaller\UniversalUninstaller.csproj',
+            'source\WinUpdateHelper\WinUpdateHelper.csproj',
+            'source\BulkCrapUninstaller\BulkCrapUninstaller.csproj'
+          )
+
+          foreach ($target in @(
+            @{ Platform = 'x64';   Rid = 'win-x64' },
+            @{ Platform = 'ARM64'; Rid = 'win-arm64' }
+          )) {
+            $outDir = "$publishRoot\$($target.Rid)"
+            Write-Host "Publishing $($target.Rid)..."
+            foreach ($proj in $projects) {
+              msbuild $proj /restore /m /p:FileAlignment=512 /t:Publish /p:DeployOnBuild=true `
+                /p:PublishSingleFile=False /p:SelfContained=True /p:PublishProtocol=FileSystem `
+                /p:Configuration=Release "/p:Platform=$($target.Platform)" `
+                /p:TargetFramework=net8.0-windows10.0.19041.0 "/p:RuntimeIdentifier=$($target.Rid)" `
+                "/p:PublishDir=$outDir" /p:PublishReadyToRun=false /p:PublishTrimmed=False /verbosity:minimal
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+
+          msbuild source\BulkCrapUninstaller.sln /t:BCU-launcher /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Copy-Item "${{ github.workspace }}\bin\launcher\BCU-launcher.exe" "$publishRoot\BCUninstaller.exe" -Force
+          foreach ($doc in @(
+            @{ Name = 'BCU_manual.html'; Fallback = "${{ github.workspace }}\doc\BCU_manual.html" },
+            @{ Name = 'Licence.txt';     Fallback = "${{ github.workspace }}\Licence.txt" },
+            @{ Name = 'PrivacyPolicy.txt'; Fallback = "${{ github.workspace }}\PrivacyPolicy.txt" },
+            @{ Name = 'NOTICE';          Fallback = "${{ github.workspace }}\NOTICE" }
+          )) {
+            $src = if (Test-Path "$publishRoot\win-x64\$($doc.Name)") { "$publishRoot\win-x64\$($doc.Name)" } else { $doc.Fallback }
+            if (Test-Path $src) {
+              Copy-Item $src "$publishRoot\$($doc.Name)" -Force
+            }
+          }
+          Remove-Item "${{ github.workspace }}\bin\launcher" -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem -Path $publishRoot -Filter *.pdb -Recurse | Remove-Item -Force
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "ISCC.exe not found at $iscc"
+          }
+          & $iscc "${{ github.workspace }}\installer\BcuSetup.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $assetsDir = "${{ github.workspace }}\release-assets"
+          if (Test-Path $assetsDir) { Remove-Item $assetsDir -Recurse -Force }
+          New-Item -ItemType Directory -Path $assetsDir | Out-Null
+
+          $exePath = "${{ github.workspace }}\bin\publish\win-x64\BCUninstaller.exe"
+          $verInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exePath)
+          $version = "$($verInfo.FileMajorPart).$($verInfo.FileMinorPart).$($verInfo.FileBuildPart)"
+          if ("${{ github.ref }}" -match '^refs/tags/v(.+)$') {
+            $version = $Matches[1]
+          }
+
+          Compress-Archive -Path "${{ github.workspace }}\bin\publish\*" -DestinationPath "$assetsDir\BCUninstaller_${version}_portable.zip" -CompressionLevel Optimal
+          Compress-Archive -Path "${{ github.workspace }}\bin\publish\win-x64\*" -DestinationPath "$assetsDir\BCUninstaller_${version}_win-x64_portable.zip" -CompressionLevel Optimal
+          Compress-Archive -Path "${{ github.workspace }}\bin\publish\win-arm64\*" -DestinationPath "$assetsDir\BCUninstaller_${version}_win-arm64_portable.zip" -CompressionLevel Optimal
+
+          $setupExe = Get-ChildItem -Path "${{ github.workspace }}\installer\Output" -Filter "*_setup.exe" | Select-Object -First 1
+          if ($setupExe) {
+            Copy-Item $setupExe.FullName "$assetsDir\BCUninstaller_${version}_setup.exe" -Force
+          }
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-assets
+          path: release-assets\*
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets\*
+          generate_release_notes: true
