@@ -23,6 +23,7 @@ using Klocman.Forms.Tools;
 using Klocman.IO;
 using Klocman.Tools;
 using Klocman.WinUI;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -34,6 +35,8 @@ using UninstallTools.Factory;
 using UninstallTools.Uninstaller;
 using UninstallTools.WinUI;
 using Windows.Storage.Pickers;
+using Windows.System;
+using Windows.UI.Core;
 
 namespace BulkCrapUninstaller.Views
 {
@@ -67,15 +70,6 @@ namespace BulkCrapUninstaller.Views
             appWin?.Resize(new Windows.Graphics.SizeInt32(1200, 760));
             this.SetWindowIconFromEntryExe();
 
-            if (Program.EnableDebug)
-                MenuDebugTools.Visibility = Visibility.Visible;
-
-            MenuSettings.KeyboardAccelerators.Add(new KeyboardAccelerator
-            {
-                Modifiers = Windows.System.VirtualKeyModifiers.Control,
-                Key = (Windows.System.VirtualKey)188 // Ctrl+,
-            });
-
             if (Settings.Default.CacheCertificates)
             {
                 try { CertificateCache.LoadCertificateCache(); }
@@ -106,6 +100,12 @@ namespace BulkCrapUninstaller.Views
             BindSettings();
 
             _setMan.LoadSettings();
+            if (Program.EnableDebug)
+            {
+                var debugItem = new MenuFlyoutItem { Text = "Debug Tools..." };
+                debugItem.Click += DebugWindow_Click;
+                MenuTools.Items.Add(debugItem);
+            }
             _listConfigurator.SetupListView();
             _setMan.LoadSorting();
             _listConfigurator.UpdateColumnFiltering(false);
@@ -305,6 +305,14 @@ namespace BulkCrapUninstaller.Views
             binder.BindControl(MenuShowTreeMap, x => x.ShowTreeMap, this);
             binder.BindControl(MenuShowLegend, x => x.UninstallerListShowLegend, this);
             binder.BindControl(SidebarToggleButton, x => x.ToolbarsShowSettings, this);
+
+            binder.Subscribe((_, args) =>
+                ListView.UseCheckboxes = args.NewValue,
+                x => x.UninstallerListUseCheckboxes, this);
+
+            binder.Subscribe((_, args) =>
+                ListView.ShowGroups = args.NewValue,
+                x => x.UninstallerListUseGroups, this);
 
             binder.Subscribe((_, args) =>
                 MainCommandBar.Visibility = args.NewValue ? Visibility.Visible : Visibility.Collapsed,
@@ -755,6 +763,19 @@ namespace BulkCrapUninstaller.Views
             var updated = await StartupManagerWindow.ShowManagerDialogAsync(this);
             if (updated != null)
                 _listUpdater.ReassignStartupEntries(true, updated);
+        }
+
+        private void RootGrid_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if ((int)e.Key == 188) // VK_OEM_COMMA (Ctrl+,)
+            {
+                var ctrlState = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control);
+                if ((ctrlState & CoreVirtualKeyStates.Down) == CoreVirtualKeyStates.Down)
+                {
+                    e.Handled = true;
+                    Settings_Click(this, null);
+                }
+            }
         }
 
         private async void Settings_Click(object sender, RoutedEventArgs e)

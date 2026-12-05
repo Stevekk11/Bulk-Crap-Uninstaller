@@ -59,6 +59,11 @@ namespace BulkCrapUninstaller.Views.Controls
         {
             Height = 28;
             DataContextChanged += OnDataContextChanged;
+            Loaded += (_, _) =>
+            {
+                if (AttachToOwnerList())
+                    BindValues();
+            };
 
             _checkBox = new CheckBox
             {
@@ -129,16 +134,21 @@ namespace BulkCrapUninstaller.Views.Controls
             _ownerList ??= FindParentListView(this);
             _currentVm.PropertyChanged += Vm_PropertyChanged;
 
-            if (_ownerList != null)
-            {
-                _ownerList.LayoutChanged -= OwnerList_LayoutChanged;
-                _ownerList.LayoutChanged += OwnerList_LayoutChanged;
-                _ownerList.ColumnWidthLiveChanged -= OwnerList_ColumnWidthLiveChanged;
-                _ownerList.ColumnWidthLiveChanged += OwnerList_ColumnWidthLiveChanged;
-                RebuildCellsIfNeeded();
-            }
-
+            AttachToOwnerList();
             BindValues();
+        }
+
+        private bool AttachToOwnerList()
+        {
+            if (_currentVm == null) return false;
+            _ownerList ??= FindParentListView(this);
+            if (_ownerList == null) return false;
+
+            _ownerList.LayoutChanged -= OwnerList_LayoutChanged;
+            _ownerList.LayoutChanged += OwnerList_LayoutChanged;
+            _ownerList.ColumnWidthLiveChanged -= OwnerList_ColumnWidthLiveChanged;
+            _ownerList.ColumnWidthLiveChanged += OwnerList_ColumnWidthLiveChanged;
+            return RebuildCellsIfNeeded();
         }
 
         private void OwnerList_LayoutChanged(object sender, EventArgs e)
@@ -169,10 +179,10 @@ namespace BulkCrapUninstaller.Views.Controls
 
         private int _lastLayoutVersion = -1;
 
-        private void RebuildCellsIfNeeded()
+        private bool RebuildCellsIfNeeded()
         {
             if (_ownerList == null || _lastLayoutVersion == _ownerList.LayoutVersion)
-                return;
+                return false;
 
             _lastLayoutVersion = _ownerList.LayoutVersion;
             Children.Clear();
@@ -246,6 +256,8 @@ namespace BulkCrapUninstaller.Views.Controls
                 SetColumn(cellElement, colIndex++);
                 Children.Add(cellElement);
             }
+
+            return true;
         }
 
         private void BindValues()

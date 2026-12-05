@@ -8,7 +8,7 @@
     xmlns:utui="using:UninstallTools.Controls"
     Title="Bulk Crap Uninstaller">
 
-    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" PreviewKeyDown="RootGrid_PreviewKeyDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -119,14 +119,13 @@
                 <MenuFlyoutItem Text="Uninstall Bulk Crap Uninstaller..." Click="SelfUninstall_Click" />
             </MenuBarItem>
 
-            <MenuBarItem Title="Tools">
+            <MenuBarItem x:Name="MenuTools" Title="Tools">
                 <MenuFlyoutItem Text="Startup Manager..." Click="StartupManager_Click" />
-                <MenuFlyoutItem x:Name="MenuSettings" Text="Settings..." Click="Settings_Click" />
+                <MenuFlyoutItem x:Name="MenuSettings" Text="Settings..." KeyboardAcceleratorTextOverride="Ctrl+," Click="Settings_Click" />
                 <MenuFlyoutItem Text="Run First-Start Setup Wizard..." Click="FirstStartWizard_Click" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Text="Check for updates..." Click="CheckUpdates_Click" />
                 <MenuFlyoutItem Text="Clear caches" Click="ClearCaches_Click" />
-                <MenuFlyoutItem x:Name="MenuDebugTools" Text="Debug Tools..." Click="DebugWindow_Click" Visibility="Collapsed" />
             </MenuBarItem>
 
             <MenuBarItem Title="Help">
