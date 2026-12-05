@@ -10,25 +10,25 @@ using System.Text;
 using System.Threading.Tasks;
 using Klocman.Extensions;
 using Klocman.IO;
-using Scripting;
 using File = System.IO.File;
 
 namespace UninstallTools.Factory.InfoAdders
 {
     public class FastSizeGenerator : IMissingInfoAdder
     {
-        private static readonly FileSystemObjectClass _fileSystemObject;
+        private static readonly dynamic _fileSystemObject;
         private static bool _everythingAvailable;
 
         static FastSizeGenerator()
         {
             try
             {
-                _fileSystemObject = new FileSystemObjectClass();
+                var fsoType = Type.GetTypeFromProgID("Scripting.FileSystemObject", throwOnError: true);
+                _fileSystemObject = Activator.CreateInstance(fsoType!);
             }
             catch (Exception ex)
             {
-                Trace.WriteLine(@"FastSizeGenerator: Scripting.FileSystemObjectClass is not available - " + ex.Message);
+                Trace.WriteLine(@"FastSizeGenerator: Scripting.FileSystemObject is not available - " + ex.Message);
             }
 
             try
@@ -68,8 +68,8 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 try
                 {
-                    var folder = _fileSystemObject.GetFolder(target.InstallLocation);
-                    var size = new FileSize(Convert.ToInt64(folder.Size) / 1024);
+                    dynamic folder = _fileSystemObject.GetFolder(target.InstallLocation);
+                    var size = new FileSize(Convert.ToInt64((object)folder.Size) / 1024);
                     target.EstimatedSize = size;
                 }
                 catch (Exception ex)

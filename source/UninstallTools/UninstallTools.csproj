@@ -4,7 +4,7 @@
 
 		<AssemblyTitle>Core application discovery and uninstallation code</AssemblyTitle>
 	</PropertyGroup>
-
+	
 	<ItemGroup>
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
 		<ProjectReference Include="..\ObjectListView\ObjectListView.csproj" />
@@ -19,19 +19,7 @@
 		<PackageReference Include="System.Management" Version="[8.*,9)" />
 		<PackageReference Include="TaskScheduler" Version="2.12.2" />
 	</ItemGroup>
-	
-	<ItemGroup>
-		<COMReference Include="Scripting">
-			<Guid>{420B2830-E718-11CF-893D-00A0C9054228}</Guid>
-			<VersionMajor>1</VersionMajor>
-			<VersionMinor>0</VersionMinor>
-			<Lcid>0</Lcid>
-			<WrapperTool>tlbimp</WrapperTool>
-			<Isolated>False</Isolated>
-			<EmbedInteropTypes>false</EmbedInteropTypes>
-		</COMReference>
-	</ItemGroup>
-	
+
 	<ItemGroup>
 	  <Compile Update="Properties\Localisation.Designer.cs">
 	    <DesignTime>True</DesignTime>
@@ -44,7 +32,7 @@
 	    <DependentUpon>Resources.resx</DependentUpon>
 	  </Compile>
 	</ItemGroup>
-	
+
 	<ItemGroup>
 	  <EmbeddedResource Update="Properties\Localisation.resx">
 	    <Generator>ResXFileCodeGenerator</Generator>

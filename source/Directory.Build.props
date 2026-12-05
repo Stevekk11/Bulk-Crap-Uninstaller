@@ -29,6 +29,7 @@
 		
 		<UseAppHost>true</UseAppHost>
 		<SelfContained>false</SelfContained>
+		<GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
 	</PropertyGroup>
 	
 	<Import Project="HelperTools\HelperTools.projitems" Label="Shared" />
@@ -44,7 +45,6 @@
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Platform)'=='ARM64'">
 		<RuntimeIdentifier>win-arm64</RuntimeIdentifier>
-		<GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
 	</PropertyGroup>
 
 	<PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
