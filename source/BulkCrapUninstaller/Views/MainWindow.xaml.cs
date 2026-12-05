@@ -36,7 +36,6 @@ using UninstallTools.Uninstaller;
 using UninstallTools.WinUI;
 using Windows.Storage.Pickers;
 using Windows.System;
-using Windows.UI.Core;
 
 namespace BulkCrapUninstaller.Views
 {
@@ -770,7 +769,7 @@ namespace BulkCrapUninstaller.Views
             if ((int)e.Key == 188) // VK_OEM_COMMA (Ctrl+,)
             {
                 var ctrlState = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control);
-                if ((ctrlState & CoreVirtualKeyStates.Down) == CoreVirtualKeyStates.Down)
+                if ((ctrlState & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down)
                 {
                     e.Handled = true;
                     Settings_Click(this, null);
