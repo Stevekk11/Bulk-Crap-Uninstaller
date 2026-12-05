@@ -346,7 +346,15 @@ namespace BulkCrapUninstaller.Views.Controls
 
         public MenuFlyout ItemContextFlyout
         {
-            get => InnerListView.ContextFlyout as MenuFlyout;
+            get
+            {
+                if (InnerListView.ContextFlyout is not MenuFlyout flyout)
+                {
+                    flyout = new MenuFlyout();
+                    InnerListView.ContextFlyout = flyout;
+                }
+                return flyout;
+            }
             set => InnerListView.ContextFlyout = value;
         }
 
