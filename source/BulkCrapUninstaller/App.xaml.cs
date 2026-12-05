@@ -52,6 +52,17 @@ namespace BulkCrapUninstaller
 
         private void App_UnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
         {
+            try
+            {
+                var crashLog = System.IO.Path.Combine(Program.AssemblyLocation.FullName, "BCUninstaller_crash.log");
+                System.IO.File.WriteAllText(crashLog, e.Exception?.ToString() ?? e.Message ?? "Unknown WinUI exception");
+                Console.Error.WriteLine(e.Exception?.ToString());
+            }
+            catch
+            {
+                // Best effort logging
+            }
+
             var flow = NBug.Handler.ReportUnhandledUiException(e.Exception);
             if (flow == ExecutionFlow.ContinueExecution)
             {

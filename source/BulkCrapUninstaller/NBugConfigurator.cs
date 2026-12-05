@@ -58,8 +58,27 @@ namespace BulkCrapUninstaller
 
         private static void OnCustomUIEvent(object sender, NBug.Events.CustomUIEventArgs e)
         {
+            var stack = e.Exception?.StackTrace ?? string.Empty;
+            var inner = e.Exception?.InnerException != null
+                ? $"\nInner: {e.Exception.InnerException.Type}: {e.Exception.InnerException.Message}\n{e.Exception.InnerException.StackTrace}"
+                : string.Empty;
+            var fullDetails = $"{e.Exception?.Type}: {e.Exception?.Message}\nTargetSite: {e.Exception?.TargetSite}\n{stack}{inner}";
+
+            try
+            {
+                var crashLog = Path.Combine(Program.AssemblyLocation.FullName, "BCUninstaller_crash.log");
+                File.WriteAllText(crashLog, fullDetails);
+                Console.Error.WriteLine(fullDetails);
+            }
+            catch
+            {
+                // Best effort crash log write
+            }
+
+            var shortStack = stack.Length > 900 ? stack[..900] + "..." : stack;
             var message = $"Bulk Crap Uninstaller encountered an unexpected error and needs to close.\n\n" +
                           $"{e.Exception?.Type}: {e.Exception?.Message}\n\n" +
+                          $"{shortStack}\n\n" +
                           $"Do you want to submit an anonymous crash report to help fix this issue?";
 
             // Native Win32 MessageBoxW works safely even if the WinUI XAML dispatcher is faulted.

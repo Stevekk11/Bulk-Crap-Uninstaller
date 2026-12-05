@@ -93,7 +93,7 @@ namespace BulkCrapUninstaller.Views.Controls
             {
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 VerticalAlignment = VerticalAlignment.Center,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                Foreground = UninstallerListView.TryGetThemeBrush("TextFillColorSecondaryBrush"),
                 IsHitTestVisible = false
             };
 
@@ -407,6 +407,17 @@ namespace BulkCrapUninstaller.Views.Controls
         public event EventHandler<UninstallerItemViewModel> RatingCellClicked;
         public event EventHandler<UninstallerItemViewModel> InlineRenameRequested;
 
+        internal static Brush TryGetThemeBrush(string resourceKey)
+        {
+            if (Application.Current?.Resources != null &&
+                Application.Current.Resources.TryGetValue(resourceKey, out var value) &&
+                value is Brush brush)
+            {
+                return brush;
+            }
+            return null;
+        }
+
         public UninstallerListView()
         {
             InitializeComponent();
@@ -643,7 +654,7 @@ namespace BulkCrapUninstaller.Views.Controls
                     HorizontalAlignment = HorizontalAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Stretch,
                     Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
-                    BorderBrush = (Brush)Application.Current.Resources["ControlStrokeColorDefaultBrush"],
+                    BorderBrush = TryGetThemeBrush("ControlStrokeColorDefaultBrush"),
                     BorderThickness = new Thickness(0, 0, 1, 0)
                 };
                 thumb.DragDelta += (_, e) =>
