@@ -16,7 +16,7 @@ set solutionDir=%CD%\source
 set publish=%CD%\bin\publish
 
 set netVer=net8.0
-set netVerFull=net8.0-windows10.0.18362.0
+set netVerFull=net8.0-windows10.0.19041.0
 
 if exist "%publish%" (
 	rmdir /q /s "%publish%"
@@ -50,27 +50,6 @@ copy "%target%\NOTICE" "%publish%\NOTICE"
 if exist bin\launcher rmdir /q /s bin\launcher
 
 IF %config%==Release (del /f /s /q "%publish%\*.pdb")
-
-
-rem --- AnyCPU --------------------------------------------------
-
-set target=%CD%\bin\publish-AnyCPU-%netVer%
-
-if exist "%target%" (
-	rmdir /q /s "%target%"
-	if errorlevel 1 (pause & exit /b 1)
-)
-
-set platform=Any CPU
-set selfContained=False
-set runtime=
-
-echo ====== Building AnyCPU ======
-
-call :publishProjects
-if errorlevel 1 (pause & exit /b 1)
-
-IF %config%==Release (del /f /s /q "%target%\*.pdb")
 
 echo ====== Publishing finished! ======
 pause

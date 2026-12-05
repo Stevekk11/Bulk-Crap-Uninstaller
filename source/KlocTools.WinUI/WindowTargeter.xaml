@@ -1,0 +1,33 @@
+<UserControl
+    x:Class="Klocman.Controls.WindowTargeter"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Klocman.Controls"
+    xmlns:winui="using:Klocman.WinUI"
+    xmlns:props="using:Klocman.Properties">
+
+    <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <local:TargetCrosshairPad
+            x:Name="CrosshairPad"
+            Grid.Column="0"
+            Width="56"
+            Height="56"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <FontIcon Glyph="&#xE81E;" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </local:TargetCrosshairPad>
+
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock x:Name="TitleText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="InfoText" Text="{winui:Resx ResourceType=props:Localisation, Key=WindowTargeter_HelpText, Fallback='Drag the crosshair onto any window to select it'}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="PathText" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

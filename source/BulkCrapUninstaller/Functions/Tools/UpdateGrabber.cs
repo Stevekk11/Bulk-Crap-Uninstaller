@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using BulkCrapUninstaller.Properties;
 using Klocman.Forms;
 using Klocman.Tools;
@@ -20,11 +21,11 @@ namespace BulkCrapUninstaller.Functions.Tools
         /// <summary>
         ///     Look for updates while displaying a progress bar. At the end display a message box with the result.
         /// </summary>
-        public static void LookForUpdates()
+        public static async Task LookForUpdatesAsync()
         {
             bool? result = null;
             Version latestVersion = null;
-            var error = LoadingDialog.ShowDialog(null, Localisable.LoadingDialogTitleSearchingForUpdates,
+            var error = await LoadingDialog.ShowDialogAsync(null, Localisable.LoadingDialogTitleSearchingForUpdates,
                 _ => { result = IsUpdateAvailable(Assembly.GetExecutingAssembly().GetName().Version, out latestVersion); });
 
             if (error == null)
@@ -32,33 +33,30 @@ namespace BulkCrapUninstaller.Functions.Tools
                 switch (result)
                 {
                     case null:
-                        MessageBoxes.UpdateFailed("Unknown error");
+                        await MessageBoxes.UpdateFailedAsync("Unknown error");
                         break;
 
                     case true:
-                        AskAndBeginUpdate(latestVersion);
+                        await AskAndBeginUpdateAsync(latestVersion);
                         break;
 
                     case false:
-                        MessageBoxes.UpdateUptodate();
+                        await MessageBoxes.UpdateUptodateAsync();
                         break;
                 }
             }
             else
             {
-                MessageBoxes.UpdateFailed(error.Message);
+                await MessageBoxes.UpdateFailedAsync(error.Message);
             }
         }
 
-        public static void AskAndBeginUpdate(Version latestVersion)
+        public static async Task AskAndBeginUpdateAsync(Version latestVersion)
         {
-            if (MessageBoxes.UpdateAskToDownload(latestVersion))
+            if (await MessageBoxes.UpdateAskToDownloadAsync(latestVersion))
             {
                 try
                 {
-                    // Prevent log cleaner from running in portable builds
-                    //EntryPoint.IsRestarting = true;
-
                     Process.Start(new ProcessStartInfo(LatestReleaseUrl) { UseShellExecute = true });
                 }
                 catch (Exception ex)
@@ -66,7 +64,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                     EntryPoint.IsRestarting = false;
 
                     Console.WriteLine(ex);
-                    MessageBoxes.UpdateFailed(ex.Message);
+                    await MessageBoxes.UpdateFailedAsync(ex.Message);
                 }
             }
         }

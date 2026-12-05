@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using System.Windows.Forms;
 
 namespace Klocman.Tools
 {
@@ -52,12 +51,16 @@ namespace Klocman.Tools
         [DllImport("user32.dll")]
         private static extern bool ShutdownBlockReasonDestroy(IntPtr hWnd);
 
+        [DllImport("powrprof.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetSuspendState(bool hibernate, bool forceCritical, bool disableWakeEvent);
+
         public static bool PutToSleep()
         {
             try
             {
-                return Application.SetSuspendState(PowerState.Suspend, true, true) ||
-                       Application.SetSuspendState(PowerState.Hibernate, true, true);
+                return SetSuspendState(false, true, true) ||
+                       SetSuspendState(true, true, true);
             }
             catch (SystemException ex)
             {

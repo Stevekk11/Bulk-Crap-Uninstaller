@@ -1,0 +1,81 @@
+<Window
+    x:Class="BulkCrapUninstaller.Views.UninstallProgressWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Uninstall Progress">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="6">
+            <TextBlock x:Name="StatusTextBlock" FontWeight="SemiBold" Text="Uninstalling..." TextTrimming="CharacterEllipsis" />
+            <ProgressBar x:Name="TaskProgressBar" Minimum="0" Maximum="100" Value="0" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" Padding="10,6" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="150" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Application" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="Quiet" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="Status" FontWeight="SemiBold" />
+            </Grid>
+            <ListView x:Name="EntriesListView" Grid.Row="1" SelectionMode="Single">
+                <ListView.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem x:Name="MenuSkip" Text="Skip / Terminate" Click="SkipSelected_Click" />
+                        <MenuFlyoutItem x:Name="MenuForceFinish" Text="Force mark finished" Click="ForceFinishSelected_Click" />
+                        <MenuFlyoutItem x:Name="MenuUninstallManually" Text="Uninstall manually" Click="ManualSelected_Click" />
+                    </MenuFlyout>
+                </ListView.ContextFlyout>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="4,4" ColumnSpacing="8" ToolTipService.ToolTip="{Binding ErrorText}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding QuietText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Spacing="6">
+            <CheckBox x:Name="OneLoudLimitCheckBox" Content="Wait for current loud uninstaller before starting next loud uninstaller"
+                      Checked="OneLoudLimit_Changed" Unchecked="OneLoudLimit_Changed" />
+            <CheckBox x:Name="PreventSleepCheckBox" Content="Prevent sleep/shutdown until finished"
+                      Checked="PreventSleep_Changed" Unchecked="PreventSleep_Changed" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="When done:" VerticalAlignment="Center" />
+                <ComboBox x:Name="FinishActionComboBox" MinWidth="170" SelectionChanged="FinishActionComboBox_SelectionChanged" />
+            </StackPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="3">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
+                <Button x:Name="PauseButton" Content="Pause" Click="PauseButton_Click" MinWidth="80" />
+                <Button x:Name="SkipButton" Content="Skip" Click="SkipSelected_Click" MinWidth="75" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button x:Name="StopAbortButton" Content="Abort" Click="AbortOrClose_Click" Style="{ThemeResource AccentButtonStyle}" MinWidth="95" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

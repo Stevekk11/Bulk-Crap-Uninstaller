@@ -19,7 +19,7 @@ namespace UninstallTools.Factory.InfoAdders
 
         public string[] CanProduceValueNames { get; } = {
             nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
+            nameof(ApplicationUninstallerEntry.IconBytes)
         };
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
 
@@ -28,7 +28,7 @@ namespace UninstallTools.Factory.InfoAdders
         /// </summary>
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
-            if (entry.IconBitmap != null)
+            if (entry.IconBytes != null)
                 return;
 
             // SdbInst uninstallers do not have any executables to check
@@ -40,21 +40,21 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 foreach (var executablePath in entry.SortedExecutables.Take(2))
                 {
-                    var exeIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(executablePath);
+                    var exeIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIconBytes(executablePath);
                     if (exeIcon != null)
                     {
                         entry.DisplayIcon = executablePath;
-                        entry.IconBitmap = exeIcon;
+                        entry.IconBytes = exeIcon;
                         return;
                     }
                 }
             }
 
-            var uninsIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(entry.UninstallerFullFilename);
+            var uninsIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIconBytes(entry.UninstallerFullFilename);
             if (uninsIcon != null)
             {
                 entry.DisplayIcon = entry.UninstallerFullFilename;
-                entry.IconBitmap = uninsIcon;
+                entry.IconBytes = uninsIcon;
             }
         }
     }

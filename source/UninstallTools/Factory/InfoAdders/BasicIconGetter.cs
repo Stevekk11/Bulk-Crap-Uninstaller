@@ -12,7 +12,7 @@ namespace UninstallTools.Factory.InfoAdders
     {
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
-            if (entry.IconBitmap != null)
+            if (entry.IconBytes != null)
                 return;
 
             // Check for any specified icons
@@ -40,11 +40,11 @@ namespace UninstallTools.Factory.InfoAdders
                     }
                 }
 
-                var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(resultFilename);
+                var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIconBytes(resultFilename);
                 if (icon != null)
                 {
                     entry.DisplayIcon = resultFilename;
-                    entry.IconBitmap = icon;
+                    entry.IconBytes = icon;
                 }
             }
         }
@@ -58,7 +58,7 @@ namespace UninstallTools.Factory.InfoAdders
 
         public string[] CanProduceValueNames { get; } = {
             nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
+            nameof(ApplicationUninstallerEntry.IconBytes)
         };
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
     }

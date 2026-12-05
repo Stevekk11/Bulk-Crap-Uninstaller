@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -359,13 +358,13 @@ namespace Klocman.Tools
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
         private static extern bool ShowWindow(IntPtr hwnd, int nCmdShow);
 
-        public static Icon GetIconFromEntryExe()
+        public static byte[] GetIconBytesFromEntryExe()
         {
             var location = Assembly.GetEntryAssembly()?.Location;
             if (location == null) throw new ArgumentException("Failed to get location of EntryAssembly");
-            if (location.EndsWith(".dll")) location = location.Substring(0, location.Length - 3) + "exe";
-            var icon = DrawingTools.ExtractAssociatedIcon(location);
-            return icon;
+            if (location.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                location = location.Substring(0, location.Length - 3) + "exe";
+            return IconTools.ExtractAssociatedIconBytes(location);
         }
 
         /// <summary>

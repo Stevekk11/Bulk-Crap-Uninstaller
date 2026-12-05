@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="..\WinUI.props" />
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<RootNamespace>UninstallTools.WinUI</RootNamespace>
+		<AssemblyTitle>WinUI 3 UI controls and dialogs for UninstallTools</AssemblyTitle>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
+		<ProjectReference Include="..\KlocTools.WinUI\KlocTools.WinUI.csproj" />
+		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+	</ItemGroup>
+</Project>

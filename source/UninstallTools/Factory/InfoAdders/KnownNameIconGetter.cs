@@ -28,14 +28,14 @@ namespace UninstallTools.Factory.InfoAdders
 
         public string[] CanProduceValueNames { get; } = {
             nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
+            nameof(ApplicationUninstallerEntry.IconBytes)
         };
 
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.Normal;
 
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
-            if (entry.IconBitmap != null)
+            if (entry.IconBytes != null)
                 return;
 
             // SdbInst uninstallers do not have any executables to check
@@ -54,10 +54,10 @@ namespace UninstallTools.Factory.InfoAdders
 
                 foreach (var iconPath in query)
                 {
-                    var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(iconPath);
+                    var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIconBytes(iconPath);
                     if (icon != null)
                     {
-                        entry.IconBitmap = icon;
+                        entry.IconBytes = icon;
                         entry.DisplayIcon = iconPath;
                         return;
                     }

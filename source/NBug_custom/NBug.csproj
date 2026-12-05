@@ -9,6 +9,17 @@
 
 	<ItemGroup>
 		<Compile Remove="Core\Submission\Protocols.cs" />
+		<Compile Remove="Core\UI\Developer\**" />
+		<Compile Remove="Core\UI\WinForms\**" />
+		<Compile Remove="Core\UI\WPF\**" />
+		<Compile Remove="Properties\Resources.Designer.cs" />
+		<EmbeddedResource Remove="Core\UI\Developer\**" />
+		<EmbeddedResource Remove="Core\UI\WinForms\**" />
+		<EmbeddedResource Remove="Core\UI\WPF\**" />
+		<EmbeddedResource Remove="Properties\Resources.resx" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>

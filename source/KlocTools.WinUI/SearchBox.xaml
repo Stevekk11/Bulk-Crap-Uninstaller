@@ -1,0 +1,15 @@
+<UserControl
+    x:Class="Klocman.Controls.SearchBox"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:winui="using:Klocman.WinUI"
+    xmlns:props="using:Klocman.Properties">
+
+    <AutoSuggestBox
+        x:Name="FilterAutoSuggestBox"
+        QueryIcon="Find"
+        PlaceholderText="{winui:Resx ResourceType=props:Localisation, Key=SearchBox_Placeholder, Fallback='Search...'}"
+        TextChanged="FilterAutoSuggestBox_TextChanged"
+        QuerySubmitted="FilterAutoSuggestBox_QuerySubmitted"
+        KeyUp="FilterAutoSuggestBox_KeyUp" />
+</UserControl>

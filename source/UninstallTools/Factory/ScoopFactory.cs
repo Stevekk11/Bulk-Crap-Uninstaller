@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -332,9 +331,9 @@ namespace UninstallTools.Factory
                         {
                             try
                             {
-                                var icon = potentialIcon.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ? new Icon(potentialIcon) : DrawingTools.ExtractAssociatedIcon(potentialIcon);
-                                if (icon == null || icon.Size == Size.Empty) continue;
-                                entry.IconBitmap = icon;
+                                var icon = IconTools.ExtractAssociatedIconBytes(potentialIcon);
+                                if (icon == null || icon.Length == 0) continue;
+                                entry.IconBytes = icon;
                                 break;
                             }
                             catch (Exception ex)

@@ -4,7 +4,6 @@ using System.Collections.Specialized;
 using System.Configuration;
 using System.IO;
 using System.Linq;
-using System.Windows.Forms;
 using System.Xml;
 
 namespace PortableSettingsProvider
@@ -23,7 +22,7 @@ namespace PortableSettingsProvider
         public static string ApplicationNameOverride { get; set; }
         public override string ApplicationName
         {
-            get => ApplicationNameOverride ?? Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+            get => ApplicationNameOverride ?? Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? AppContext.BaseDirectory);
             set { }
         }
 
@@ -90,8 +89,10 @@ namespace PortableSettingsProvider
         {
             if (Directory.Exists(AppSettingsPathOverride)) return AppSettingsPathOverride;
             //Used to determine where to store the settings
-            var fi = new FileInfo(Application.ExecutablePath);
-            return fi.DirectoryName;
+            var processPath = Environment.ProcessPath;
+            return !string.IsNullOrEmpty(processPath)
+                ? Path.GetDirectoryName(processPath)
+                : AppContext.BaseDirectory;
         }
 
         public virtual string GetAppSettingsFilename()

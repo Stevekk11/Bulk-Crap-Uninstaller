@@ -7,7 +7,7 @@ namespace SimpleTreeMap
     /// <summary>
     /// Based on https://pascallaurin42.blogspot.com/2013/12/implementing-treemap-in-c.html
     /// </summary>
-    internal static class SliceMaker
+    public static class SliceMaker
     {
         public static SliceResult<T> GetElementsForSlice<T>(ICollection<Element<T>> elements, double sliceWidth)
         {

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="..\WinUI.props" />
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<RootNamespace>Klocman.WinUI</RootNamespace>
+		<AssemblyTitle>WinUI 3 UI controls and helpers for KlocTools</AssemblyTitle>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
+		<ProjectReference Include="..\NetSettingBinder\NetSettingBinder.csproj" />
+	</ItemGroup>
+</Project>

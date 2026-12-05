@@ -1,16 +1,29 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="..\WinUI.props" />
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
+		<DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
 
 		<AssemblyTitle>Utility used by BCU in place of missing/broken uninstallers to remove applications</AssemblyTitle>
 
 		<ApplicationIcon>UniversalUninstaller.ico</ApplicationIcon>
 		<StartupObject>UniversalUninstaller.Program</StartupObject>
 	</PropertyGroup>
-	
+
 	<ItemGroup>
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
-		<ProjectReference Include="..\ObjectListView\ObjectListView.csproj" />
+		<ProjectReference Include="..\KlocTools.WinUI\KlocTools.WinUI.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Remove="TargetList.cs" />
+		<Compile Remove="TargetList.Designer.cs" />
+		<Compile Remove="UninstallSelection.cs" />
+		<Compile Remove="UninstallSelection.Designer.cs" />
+		<Compile Remove="Properties\Resources.Designer.cs" />
+		<EmbeddedResource Remove="TargetList*.resx" />
+		<EmbeddedResource Remove="UninstallSelection*.resx" />
+		<EmbeddedResource Remove="Properties\Resources.resx" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -19,21 +32,12 @@
 	    <AutoGen>True</AutoGen>
 	    <DependentUpon>Localisation.resx</DependentUpon>
 	  </Compile>
-	  <Compile Update="Properties\Resources.Designer.cs">
-	    <DesignTime>True</DesignTime>
-	    <AutoGen>True</AutoGen>
-	    <DependentUpon>Resources.resx</DependentUpon>
-	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
 	  <EmbeddedResource Update="Properties\Localisation.resx">
 	    <Generator>ResXFileCodeGenerator</Generator>
 	    <LastGenOutput>Localisation.Designer.cs</LastGenOutput>
-	  </EmbeddedResource>
-	  <EmbeddedResource Update="Properties\Resources.resx">
-	    <Generator>ResXFileCodeGenerator</Generator>
-	    <LastGenOutput>Resources.Designer.cs</LastGenOutput>
 	  </EmbeddedResource>
 	</ItemGroup>
 </Project>

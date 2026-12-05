@@ -1,0 +1,153 @@
+<Window
+    x:Class="BulkCrapUninstaller.Views.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Settings">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <NavigationView x:Name="NavView"
+                        Grid.Row="0"
+                        PaneDisplayMode="Left"
+                        IsSettingsVisible="False"
+                        IsBackButtonVisible="Collapsed"
+                        OpenPaneLength="200"
+                        SelectionChanged="NavView_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="General" Tag="General" Icon="Setting" IsSelected="True" />
+                <NavigationViewItem Content="UI &amp; Colors" Tag="UI" Icon="View" />
+                <NavigationViewItem Content="Detection &amp; Scanning" Tag="Scanning" Icon="Find" />
+                <NavigationViewItem Content="Uninstallation" Tag="Uninstall" Icon="Delete" />
+                <NavigationViewItem Content="External Commands" Tag="External" Icon="NewWindow" />
+                <NavigationViewItem Content="Caching &amp; Network" Tag="Caching" Icon="Download" />
+                <NavigationViewItem Content="Custom Folders" Tag="Folders" Icon="Folder" />
+            </NavigationView.MenuItems>
+
+            <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+                    <!-- General -->
+                    <StackPanel x:Name="PanelGeneral" Spacing="10">
+                        <TextBlock Text="General" FontSize="20" FontWeight="SemiBold" />
+                        <ComboBox x:Name="LanguageComboBox" Header="Interface language (requires restart)" MinWidth="260" SelectionChanged="LanguageComboBox_SelectionChanged" />
+                        <ComboBox x:Name="DoubleClickComboBox" Header="List double-click action" MinWidth="260" SelectionChanged="DoubleClickComboBox_SelectionChanged" />
+                        <CheckBox x:Name="AutoLoadDefaultListCheckBox" Content="Automatically apply default uninstall list at startup" />
+                        <CheckBox x:Name="CheckForUpdatesCheckBox" Content="Automatically check for BCU updates on startup" />
+                        <CheckBox x:Name="SendStatisticsCheckBox" Content="Allow sending anonymous usage statistics / crash reports" />
+                        <CheckBox x:Name="FeedbackNagNeverShowCheckBox" Content="Never show feedback reminder dialog" />
+                        <CheckBox x:Name="DebugModeCheckBox" Content="Enable debug logging &amp; developer tools menu" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <Button Content="Restart BCUninstaller" Click="RestartApp_Click" />
+                            <Button Content="Reset all settings..." Click="ResetSettings_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- UI & Colors -->
+                    <StackPanel x:Name="PanelUI" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="User Interface &amp; Colors" FontSize="20" FontWeight="SemiBold" />
+                        <CheckBox x:Name="UseSystemThemeCheckBox" Content="Use system dark/light theme" Checked="Theme_Changed" Unchecked="Theme_Changed" />
+                        <CheckBox x:Name="ColorblindCheckBox" Content="Colorblind-friendly list colors" />
+                        <CheckBox x:Name="HighlightSpecialCheckBox" Content="Highlight special entries (orphans, Store apps, invalid)" />
+                        <CheckBox x:Name="UseCheckboxesCheckBox" Content="Show checkboxes in main list" />
+                        <CheckBox x:Name="UseGroupsCheckBox" Content="Group items in main list" />
+                        <CheckBox x:Name="ShowToolbarCheckBox" Content="Show toolbar" />
+                        <CheckBox x:Name="ShowSettingsSidebarCheckBox" Content="Show filters &amp; view sidebar" />
+                        <CheckBox x:Name="ShowStatusbarCheckBox" Content="Show bottom status bar" />
+                        <CheckBox x:Name="ShowTreeMapCheckBox" Content="Show size TreeMap panel" />
+                        <CheckBox x:Name="ShowLegendCheckBox" Content="Show color legend window" />
+                        <CheckBox x:Name="DpiAwareCheckBox" Content="High-DPI per-monitor awareness" />
+                    </StackPanel>
+
+                    <!-- Scanning & Detection -->
+                    <StackPanel x:Name="PanelScanning" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="Scanning &amp; Detection Sources" FontSize="20" FontWeight="SemiBold" />
+                        <CheckBox x:Name="ScanRegistryCheckBox" Content="Scan Windows Registry uninstallers" />
+                        <CheckBox x:Name="ScanDrivesCheckBox" Content="Scan program directories for unregistered apps" />
+                        <CheckBox x:Name="FoldersAutoDetectCheckBox" Content="Automatically detect standard installation folders" />
+                        <CheckBox x:Name="FoldersScanRemovableCheckBox" Content="Scan removable drives" />
+                        <CheckBox x:Name="ScanPreDefinedCheckBox" Content="Scan pre-defined application rules" />
+                        <CheckBox x:Name="ScanStoreAppsCheckBox" Content="Scan Microsoft Store / UWP apps" />
+                        <CheckBox x:Name="ScanWinFeaturesCheckBox" Content="Scan Windows Features" />
+                        <CheckBox x:Name="ScanWinUpdatesCheckBox" Content="Scan Windows Updates" />
+                        <CheckBox x:Name="ScanSteamCheckBox" Content="Scan Steam games" />
+                        <CheckBox x:Name="ScanOculusCheckBox" Content="Scan Oculus apps" />
+                        <CheckBox x:Name="ScanChocolateyCheckBox" Content="Scan Chocolatey packages" />
+                        <CheckBox x:Name="ScanScoopCheckBox" Content="Scan Scoop packages" />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="0,4" />
+                        <CheckBox x:Name="TestCertsCheckBox" Content="Verify Authenticode digital certificates" />
+                        <CheckBox x:Name="TestInvalidCheckBox" Content="Test for missing/invalid uninstaller executables" />
+                        <CheckBox x:Name="DisplayOrphansCheckBox" Content="Detect orphaned directories without registry entries" />
+                    </StackPanel>
+
+                    <!-- Uninstallation -->
+                    <StackPanel x:Name="PanelUninstall" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="Uninstallation &amp; Leftovers" FontSize="20" FontWeight="SemiBold" />
+                        <CheckBox x:Name="DisableProtectionCheckBox" Content="Disable protection for protected uninstallers" />
+                        <CheckBox x:Name="SimulateCheckBox" Content="Simulate uninstallations (dry run)" />
+                        <CheckBox x:Name="IntelligentSortingCheckBox" Content="Intelligently order uninstallers in batch tasks" />
+                        <CheckBox x:Name="PreventShutdownCheckBox" Content="Prevent sleep/shutdown during uninstallation" />
+                        <CheckBox x:Name="QuietAutomatizationCheckBox" Content="Automate quiet uninstallations (click through UI wizards)" />
+                        <CheckBox x:Name="UseDaemonCheckBox" Content="Run UninstallerAutomatizer monitoring helper" />
+                        <CheckBox x:Name="QuietAutoKillStuckCheckBox" Content="Automatically terminate stuck quiet uninstallers" />
+                        <CheckBox x:Name="QuietRetryFailedCheckBox" Content="Retry failed quiet uninstallations loudly" />
+                        <CheckBox x:Name="AutomatizationKillStuckCheckBox" Content="Kill hung GUI installers under automation" />
+                        <CheckBox x:Name="ConcurrencyCheckBox" Content="Allow concurrent uninstallations" />
+                        <NumberBox x:Name="MaxConcurrentNumberBox" Header="Max concurrent uninstallers" Minimum="1" Maximum="16" SpinButtonPlacementMode="Inline" Width="220" HorizontalAlignment="Left" />
+                        <CheckBox x:Name="OneLoudLimitCheckBox" Content="Allow only one loud (interactive) uninstaller at once" />
+                        <CheckBox x:Name="DisableCollisionCheckBox" Content="Disable manual collision protection during concurrent uninstalls" />
+                        <ComboBox x:Name="RemoveJunkComboBox" Header="Search for leftovers after uninstall" MinWidth="260" />
+                        <CheckBox x:Name="ShowBadJunkCheckBox" Content="Show low-confidence leftovers by default" />
+                        <CheckBox x:Name="AskRemoveLoudCheckBox" Content="Confirm before removing loud items" />
+                        <ComboBox x:Name="RestorePointsComboBox" Header="Create System Restore point before uninstall" MinWidth="260" />
+                        <ComboBox x:Name="BackupLeftoversComboBox" Header="Back up removed leftovers" MinWidth="260" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="BackupDirTextBox" Header="Leftover backup directory" />
+                            <Button Content="Browse..." Grid.Column="1" VerticalAlignment="Bottom" Click="BrowseBackupDir_Click" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- External Commands -->
+                    <StackPanel x:Name="PanelExternal" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="External Pre/Post Commands" FontSize="20" FontWeight="SemiBold" />
+                        <CheckBox x:Name="ExternalEnableCheckBox" Content="Enable running custom commands before and after uninstallation" />
+                        <TextBox x:Name="ExternalPreTextBox" Header="Pre-uninstall commands (one command per line)" AcceptsReturn="True" Height="110" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <TextBox x:Name="ExternalPostTextBox" Header="Post-uninstall commands (one command per line)" AcceptsReturn="True" Height="110" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    </StackPanel>
+
+                    <!-- Caching & Network -->
+                    <StackPanel x:Name="PanelCaching" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="Caching &amp; Community Ratings" FontSize="20" FontWeight="SemiBold" />
+                        <CheckBox x:Name="CacheAppInfoCheckBox" Content="Cache detected application info for faster startup" />
+                        <CheckBox x:Name="CacheCertificatesCheckBox" Content="Cache digital signature verification results" />
+                        <CheckBox x:Name="UserRatingsCheckBox" Content="Enable community uninstaller ratings" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <Button Content="Clear all caches now" Click="ClearCaches_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Custom Folders -->
+                    <StackPanel x:Name="PanelFolders" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="Custom Program Directories" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Additional directories to scan when searching for unregistered programs:" Opacity="0.75" TextWrapping="Wrap" />
+                        <ListView x:Name="CustomFoldersListView" Height="220" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Add folder..." Click="AddFolder_Click" />
+                            <Button Content="Remove selected" Click="RemoveFolder_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </NavigationView>
+
+        <Grid Grid.Row="1" Padding="12,8" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <Button Content="Close" Click="CloseButton_Click" HorizontalAlignment="Right" Style="{ThemeResource AccentButtonStyle}" MinWidth="100" />
+        </Grid>
+    </Grid>
+</Window>

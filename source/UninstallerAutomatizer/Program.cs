@@ -5,8 +5,10 @@
 
 using System;
 using System.Diagnostics;
-using System.Windows.Forms;
+using System.Threading;
 using Klocman;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
 using Microsoft.Win32.Interop;
 
 namespace UninstallerAutomatizer
@@ -25,10 +27,13 @@ namespace UninstallerAutomatizer
         {
             using (LogWriter.StartLogging())
             {
-                Application.EnableVisualStyles();
-                Application.SetCompatibleTextRenderingDefault(false);
-
-                Application.Run(new MainWindow());
+                WinRT.ComWrappersSupport.InitializeComWrappers();
+                Application.Start(p =>
+                {
+                    var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
+                    SynchronizationContext.SetSynchronizationContext(context);
+                    new App();
+                });
 
                 return (int)ReturnValue;
             }

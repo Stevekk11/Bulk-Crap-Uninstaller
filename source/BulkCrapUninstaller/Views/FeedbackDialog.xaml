@@ -1,0 +1,25 @@
+<ContentDialog
+    x:Class="BulkCrapUninstaller.Views.FeedbackDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Feedback &amp; Support"
+    CloseButtonText="Close"
+    DefaultButton="Close">
+
+    <StackPanel Spacing="10" MinWidth="380">
+        <TextBlock TextWrapping="Wrap"
+                   Text="Help improve Bulk Crap Uninstaller by sharing feedback, reporting bugs, contributing translations, or leaving a review." />
+
+        <Button Content="Submit feedback" HorizontalAlignment="Stretch" Click="SendFeedback_Click" />
+        <Button Content="Rate / Review BCU" HorizontalAlignment="Stretch" Click="Rate_Click" />
+        <Button Content="Report new issue on GitHub" HorizontalAlignment="Stretch" Click="SubmitGithub_Click" />
+        <Button Content="Browse open GitHub issues" HorizontalAlignment="Stretch" Click="Issues_Click" />
+        <Button Content="Help translate" HorizontalAlignment="Stretch" Click="Translate_Click" />
+        <Button Content="Follow on Twitter / X" HorizontalAlignment="Stretch" Click="Twitter_Click" />
+        <Button Content="Donate" HorizontalAlignment="Stretch" Click="Donate_Click" />
+
+        <CheckBox x:Name="NeverShowCheckBox"
+                  Content="Never show this reminder again"
+                  Margin="0,6,0,0" />
+    </StackPanel>
+</ContentDialog>

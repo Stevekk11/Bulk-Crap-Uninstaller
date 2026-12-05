@@ -1,0 +1,30 @@
+<ContentDialog
+    x:Class="Klocman.Forms.LoadingDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    CloseButtonClick="ContentDialog_CloseButtonClick"
+    DefaultButton="None">
+
+    <StackPanel Spacing="10" MinWidth="400" MaxWidth="520">
+        <TextBlock
+            x:Name="StatusTextBlock"
+            TextWrapping="Wrap"
+            Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <ProgressBar
+            x:Name="MainProgressBar"
+            IsIndeterminate="True"
+            Minimum="0"
+            Maximum="100" />
+        <StackPanel x:Name="SubProgressPanel" Spacing="6" Visibility="Collapsed" Margin="0,4,0,0">
+            <TextBlock
+                x:Name="SubStatusTextBlock"
+                TextWrapping="Wrap"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <ProgressBar
+                x:Name="SubProgressBarControl"
+                IsIndeterminate="True"
+                Minimum="0"
+                Maximum="100" />
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>

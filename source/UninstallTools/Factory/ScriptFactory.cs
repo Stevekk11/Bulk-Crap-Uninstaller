@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -80,7 +79,7 @@ namespace UninstallTools.Factory
                 //        ?.GetValue(null, null) as Icon;
                 //    entry.IconBitmap = iconObj;
                 //}
-                entry.IconBitmap = SystemIcons.Shield;
+                entry.IconBytes = IconTools.GetSystemIconBytes(IconTools.IdiShield);
 
                 results.Add(entry);
             }

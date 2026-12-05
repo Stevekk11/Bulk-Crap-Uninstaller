@@ -1,0 +1,53 @@
+<UserControl
+    x:Class="BulkCrapUninstaller.Views.Controls.UninstallConfirmationControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:BulkCrapUninstaller.Views.Controls">
+
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Button Grid.Row="0" Content="Sort intelligently" Click="SortIntelligentlyButton_Click" />
+
+        <Grid Grid.Row="1" Padding="8,4" ColumnSpacing="8" Background="{ThemeResource LayerFillColorAltBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="55" />
+                <ColumnDefinition Width="55" />
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Run" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="Quiet" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="Application" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="Install location" FontWeight="SemiBold" />
+        </Grid>
+
+        <ListView
+            x:Name="ConfirmListView"
+            Grid.Row="2"
+            CanReorderItems="True"
+            AllowDrop="True"
+            SelectionMode="Single">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:ConfirmationEntry">
+                    <Grid ColumnSpacing="8" Padding="4,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="55" />
+                            <ColumnDefinition Width="55" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox Grid.Column="0" IsChecked="{x:Bind Enabled, Mode=TwoWay}" MinWidth="28" />
+                        <CheckBox Grid.Column="1" IsChecked="{x:Bind IsSilent, Mode=TwoWay}" IsEnabled="{x:Bind CanBeSilent}" MinWidth="28" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{x:Bind InstallLocation}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

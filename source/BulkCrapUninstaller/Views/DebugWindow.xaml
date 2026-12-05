@@ -1,0 +1,54 @@
+<Window
+    x:Class="BulkCrapUninstaller.Views.DebugWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Debug Tools">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="6">
+            <TextBlock Text="Crash &amp; Error Testing" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Crash UI Thread" Click="TestCrashUiThread_Click" />
+                <Button Content="Crash Background Thread" Click="TestCrashBackgroundThread_Click" />
+                <Button Content="Soft Crash (GenericError)" Click="SoftCrash_Click" />
+                <Button Content="Missing DLL Crash" Click="MissingDllCrash_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="6">
+            <TextBlock Text="Dialogs &amp; System Restore" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox x:Name="IsInstalledCheckBox" Content="Program.IsInstalled" Checked="IsInstalled_Changed" Unchecked="IsInstalled_Changed" />
+                <Button Content="Feedback Dialog" Click="FeedbackDialog_Click" />
+                <Button Content="Test Junk Searcher" Click="TestJunkSearcher_Click" />
+                <Button Content="Start Restore" Click="StartRestore_Click" />
+                <Button Content="End Restore" Click="EndRestore_Click" />
+                <Button Content="Cancel Restore" Click="CancelRestore_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ListView x:Name="MessageBoxMethodsList" Grid.Column="0"
+                      SelectionMode="Single"
+                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                      BorderThickness="1"
+                      CornerRadius="4" />
+            <StackPanel Grid.Column="1" Spacing="8">
+                <TextBlock Text="Test Argument" />
+                <TextBox x:Name="MessageTextBox" Text="Test message line 1" AcceptsReturn="True" Height="90" />
+                <NumberBox x:Name="MessageNumberBox" Header="Numeric argument" Value="3" SpinButtonPlacementMode="Inline" />
+                <Button Content="Invoke Selected MessageBox Method" Click="InvokeMessageBox_Click" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

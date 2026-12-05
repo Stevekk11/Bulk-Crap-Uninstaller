@@ -1,0 +1,13 @@
+<Project>
+	<PropertyGroup>
+		<UseWinUI>true</UseWinUI>
+		<EnableMsixTooling>true</EnableMsixTooling>
+		<WindowsPackageType>None</WindowsPackageType>
+		<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+		<RuntimeIdentifiers>win-x64;win-arm64;win-x86</RuntimeIdentifiers>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250401001" PrivateAssets="build;buildTransitive" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" PrivateAssets="build;buildTransitive" />
+	</ItemGroup>
+</Project>

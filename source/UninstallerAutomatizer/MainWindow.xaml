@@ -1,0 +1,57 @@
+<Window
+    x:Class="UninstallerAutomatizer.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Uninstaller Automatizer">
+
+    <Grid RowSpacing="8" Padding="12" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBox
+            x:Name="StatusTextBox"
+            Grid.Row="0"
+            IsReadOnly="True"
+            AcceptsReturn="True"
+            TextWrapping="Wrap"
+            ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <CheckBox
+                x:Name="ShowWindowCheckBox"
+                Grid.Column="0"
+                Content="Show automated window"
+                IsChecked="False"
+                Checked="ShowWindowCheckBox_Changed"
+                Unchecked="ShowWindowCheckBox_Changed" />
+
+            <Button
+                x:Name="PauseButton"
+                Grid.Column="1"
+                Content="Pause"
+                Click="PauseButton_Click" />
+
+            <Button
+                x:Name="ResumeButton"
+                Grid.Column="1"
+                Content="Resume"
+                Visibility="Collapsed"
+                Click="ResumeButton_Click" />
+
+            <Button
+                x:Name="AbortButton"
+                Grid.Column="2"
+                Content="Abort"
+                Click="AbortButton_Click" />
+        </Grid>
+    </Grid>
+</Window>

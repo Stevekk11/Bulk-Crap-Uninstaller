@@ -7,7 +7,29 @@
 	</PropertyGroup>
 	
 	<ItemGroup>
-	  <Compile Remove="Sorters\ColumnSorter.cs" />
+		<Compile Remove="Sorters\ColumnSorter.cs" />
+		<Compile Remove="Controls\**" />
+		<Compile Remove="Forms\**" />
+		<Compile Remove="Extensions\CheckBoxExtension.cs" />
+		<Compile Remove="Extensions\FormsExtensions.cs" />
+		<Compile Remove="Extensions\IconExtensions.cs" />
+		<Compile Remove="Extensions\RichTextBoxExtensions.cs" />
+		<Compile Remove="Subsystems\FontGrabber.cs" />
+		<Compile Remove="Subsystems\GlobalHotkeys.cs" />
+		<Compile Remove="Subsystems\HotkeyEntry.cs" />
+		<Compile Remove="Subsystems\WindowHoverEventArgs.cs" />
+		<Compile Remove="Subsystems\WindowHoverSearcher.cs" />
+		<Compile Remove="Tools\DrawingTools.cs" />
+		<Compile Remove="Properties\Resources.Designer.cs" />
+		<Compile Include="Forms\Tools\Buttons.Designer.cs" />
+		<Compile Include="Forms\Tools\ComboBoxWrapper.cs" />
+		<Compile Include="Forms\Tools\MouseMovedEvent.cs" />
+		<EmbeddedResource Remove="Controls\**" />
+		<EmbeddedResource Remove="Forms\**" />
+		<EmbeddedResource Include="Forms\Tools\Buttons*.resx" />
+		<EmbeddedResource Remove="Properties\Resources.resx" />
+		<None Remove="Controls\**" />
+		<None Remove="Forms\**" />
 	</ItemGroup>
 
 	<ItemGroup>

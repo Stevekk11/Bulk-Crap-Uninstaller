@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Web;
 using Klocman.Tools;
 using UninstallTools;
@@ -15,37 +16,37 @@ namespace BulkCrapUninstaller.Functions.Tools
 {
     public static class OnlineSearchTools
     {
-        public static void SearchGoogle(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public static Task SearchGoogleAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://www.google.com/search?q=", GetFullName, SearchSeparatorType.Plus);
+            return SearchOnlineAsync(selectedUninstallers, @"https://www.google.com/search?q=", GetFullName, SearchSeparatorType.Plus);
         }
-        public static void SearchFilehippo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public static Task SearchFilehippoAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"http://filehippo.com/search?q=", GetTrimmedName, SearchSeparatorType.Plus);
+            return SearchOnlineAsync(selectedUninstallers, @"http://filehippo.com/search?q=", GetTrimmedName, SearchSeparatorType.Plus);
         }
-        public static void SearchSourceforge(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public static Task SearchSourceforgeAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://sourceforge.net/directory/?q=", GetTrimmedName, SearchSeparatorType.Escaped);
-        }
-
-        public static void SearchFosshub(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
-        {
-            SearchOnline(selectedUninstallers, @"https://www.fosshub.com/search/", GetTrimmedName, SearchSeparatorType.Escaped);
+            return SearchOnlineAsync(selectedUninstallers, @"https://sourceforge.net/directory/?q=", GetTrimmedName, SearchSeparatorType.Escaped);
         }
 
-        public static void SearchAlternativeTo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public static Task SearchFosshubAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://alternativeto.net/browse/search/?q=", GetTrimmedName, SearchSeparatorType.Plus);
+            return SearchOnlineAsync(selectedUninstallers, @"https://www.fosshub.com/search/", GetTrimmedName, SearchSeparatorType.Escaped);
         }
 
-        public static void SearchGithub(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public static Task SearchAlternativeToAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://github.com/search?q=", GetTrimmedName, SearchSeparatorType.Plus);
+            return SearchOnlineAsync(selectedUninstallers, @"https://alternativeto.net/browse/search/?q=", GetTrimmedName, SearchSeparatorType.Plus);
         }
 
-        public static void SearchSlantCo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public static Task SearchGithubAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://www.slant.co/search?query=", GetTrimmedName, SearchSeparatorType.Escaped);
+            return SearchOnlineAsync(selectedUninstallers, @"https://github.com/search?q=", GetTrimmedName, SearchSeparatorType.Plus);
+        }
+
+        public static Task SearchSlantCoAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        {
+            return SearchOnlineAsync(selectedUninstallers, @"https://www.slant.co/search?query=", GetTrimmedName, SearchSeparatorType.Escaped);
         }
 
         private static string GetTrimmedName(ApplicationUninstallerEntry entry)
@@ -59,7 +60,7 @@ namespace BulkCrapUninstaller.Functions.Tools
             return entry.DisplayName;
         }
 
-        public static void SearchOnline(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, string searchString, Func<ApplicationUninstallerEntry, string> searchStringGetter, SearchSeparatorType spaceReplacement)
+        public static async Task SearchOnlineAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, string searchString, Func<ApplicationUninstallerEntry, string> searchStringGetter, SearchSeparatorType spaceReplacement)
         {
             if (WindowsTools.IsNetworkAvailable())
             {
@@ -72,7 +73,6 @@ namespace BulkCrapUninstaller.Functions.Tools
                         {
                             case SearchSeparatorType.Plus:
                                 return HttpUtility.UrlEncode(str);
-                                //return str.Replace(' ', '+');
                             case SearchSeparatorType.Escaped:
                                 return HttpUtility.UrlEncode(str).Replace("+", "%20");
                             default:
@@ -80,7 +80,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                         }
                     }).Select(y => string.Concat(searchString, y)).ToList();
 
-                if (MessageBoxes.SearchOnlineMessageBox(items.Count) == MessageBoxes.PressedButton.Yes)
+                if (await MessageBoxes.SearchOnlineMessageBoxAsync(items.Count) == MessageBoxes.PressedButton.Yes)
                 {
                     try
                     {
@@ -88,12 +88,12 @@ namespace BulkCrapUninstaller.Functions.Tools
                     }
                     catch (Exception ex)
                     {
-                        MessageBoxes.SearchOnlineError(ex);
+                        await MessageBoxes.SearchOnlineErrorAsync(ex);
                     }
                 }
             }
             else
-                MessageBoxes.NoNetworkConnected();
+                await MessageBoxes.NoNetworkConnectedAsync();
         }
 
         public enum SearchSeparatorType

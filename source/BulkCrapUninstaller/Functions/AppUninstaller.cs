@@ -9,16 +9,16 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Windows.Forms;
-using BulkCrapUninstaller.Forms;
+using System.Threading.Tasks;
 using BulkCrapUninstaller.Functions.Tools;
 using BulkCrapUninstaller.Properties;
+using BulkCrapUninstaller.Views;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
-using Klocman.Native;
 using Klocman.Tools;
+using Microsoft.UI.Xaml;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
@@ -36,14 +36,9 @@ namespace BulkCrapUninstaller.Functions
         private readonly Settings _settings = Settings.Default;
         private readonly object _uninstallLock = new();
 
-        /// <summary>
-        ///     Uninstall tasks will wait until this is released to continue. Keep it short to prevent ui unresponsiveness.
-        /// </summary>
         public readonly object PublicUninstallLock = new();
-
         private static readonly int MyProcessId = Environment.ProcessId;
 
-        /// <exception cref="ArgumentNullException"> One of arguments is <see langword="null" />.</exception>
         internal AppUninstaller(Action listRefreshCallback, Action<bool> applicationLockCallback, Action<bool> visibleCallback)
         {
             _initiateListRefresh = listRefreshCallback ?? throw new ArgumentNullException(nameof(listRefreshCallback));
@@ -51,16 +46,9 @@ namespace BulkCrapUninstaller.Functions
             _visibleCallback = visibleCallback;
         }
 
-        /// <summary>
-        ///     Returns false if export failed, else true.
-        /// </summary>
-        /// <param name="itemsToExport">What to export</param>
-        /// <param name="filename">Full path with filename and extension to write the export result to.</param>
-        /// <returns></returns>
-        public static bool ExportUninstallers(IEnumerable<ApplicationUninstallerEntry> itemsToExport, string filename)
+        public static async Task<bool> ExportUninstallersAsync(IEnumerable<ApplicationUninstallerEntry> itemsToExport, string filename)
         {
-            var applicationUninstallerEntries = itemsToExport as List<ApplicationUninstallerEntry> ??
-                                                itemsToExport.ToList();
+            var applicationUninstallerEntries = itemsToExport as List<ApplicationUninstallerEntry> ?? itemsToExport.ToList();
             if (applicationUninstallerEntries.Count <= 0)
                 return false;
 
@@ -70,7 +58,7 @@ namespace BulkCrapUninstaller.Functions
             }
             catch (Exception ex)
             {
-                MessageBoxes.ExportFailed(ex.Message, null);
+                await MessageBoxes.ExportFailedAsync(ex.Message);
                 return false;
             }
             return true;
@@ -80,25 +68,22 @@ namespace BulkCrapUninstaller.Functions
         {
             var filters = entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation })
                 .Where(s => !string.IsNullOrEmpty(s)).Distinct().ToArray();
-
             return GetRelatedProcessIds(filters, doNotKillSteam);
         }
 
-        private static bool CheckForRunningProcessesBeforeUninstall(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam)
+        private static Task<bool> CheckForRunningProcessesBeforeUninstallAsync(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam)
         {
             var filters = entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation })
                 .Where(s => !string.IsNullOrEmpty(s)).Distinct().ToArray();
-
-            return CheckForRunningProcesses(filters, doNotKillSteam);
+            return CheckForRunningProcessesAsync(filters, doNotKillSteam);
         }
 
-        private static bool CheckForRunningProcessesBeforeCleanup(IEnumerable<IJunkResult> entries)
+        private static Task<bool> CheckForRunningProcessesBeforeCleanupAsync(IEnumerable<IJunkResult> entries)
         {
             var filters = entries.OfType<FileSystemJunk>()
                 .Select(x => x.Path.FullName)
                 .Distinct().ToArray();
-
-            return CheckForRunningProcesses(filters, false);
+            return CheckForRunningProcessesAsync(filters, false);
         }
 
         public static IEnumerable<ApplicationUninstallerEntry> GetApplicationsFromProcess(
@@ -118,16 +103,14 @@ namespace BulkCrapUninstaller.Functions
                    select app;
         }
 
-        internal static bool CheckForRunningProcesses(string[] filters, bool doNotKillSteam, Form parentForm = null)
+        internal static async Task<bool> CheckForRunningProcessesAsync(string[] filters, bool doNotKillSteam, Window parentWindow = null)
         {
             var idsToCheck = GetRelatedProcessIds(filters, doNotKillSteam);
-
             if (idsToCheck.Length > 0)
             {
-                if (!ProcessWaiter.ShowDialog(parentForm ?? MessageBoxes.DefaultOwner, idsToCheck.ToArray(), false))
+                if (!await ProcessWaiterDialog.ShowDialogAsync(parentWindow ?? MessageBoxes.DefaultOwner, idsToCheck, false))
                     return false;
             }
-
             return true;
         }
 
@@ -145,7 +128,7 @@ namespace BulkCrapUninstaller.Functions
                         continue;
 
                     if (string.IsNullOrEmpty(pr.MainModule?.FileName) ||
-                        pr.MainModule.FileName.StartsWith(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM), StringComparison.OrdinalIgnoreCase))
+                        pr.MainModule.FileName.StartsWith(WindowsTools.GetEnvironmentPath(Klocman.Native.CSIDL.CSIDL_SYSTEM), StringComparison.OrdinalIgnoreCase))
                         continue;
 
                     var filenames = pr.Modules.Cast<ProcessModule>()
@@ -154,29 +137,21 @@ namespace BulkCrapUninstaller.Functions
                         .Distinct();
 
                     if (filenames.Any(filename => filters.Any(filter =>
-                    {
-                        if (string.IsNullOrEmpty(filename))
-                            return false;
-
-                        if (!Path.IsPathRooted(filename))
-                            return false;
-
-                        return filename.StartsWith(filter, StringComparison.OrdinalIgnoreCase);
-                    })))
+                        !string.IsNullOrEmpty(filename) &&
+                        Path.IsPathRooted(filename) &&
+                        filename.StartsWith(filter, StringComparison.OrdinalIgnoreCase))))
                     {
                         idsToCheck.Add(pr.Id);
                     }
                 }
                 catch
                 {
-                    // Ignore invalid processes
                 }
             }
-
             return idsToCheck.ToArray();
         }
 
-        public void RunUninstall(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
+        public async Task RunUninstallAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
             IEnumerable<ApplicationUninstallerEntry> allUninstallers, bool quiet)
         {
             if (!TryGetUninstallLock()) return;
@@ -190,8 +165,7 @@ namespace BulkCrapUninstaller.Functions
                 if (!_settings.AdvancedDisableProtection)
                 {
                     var protectedTargets = targetList.Where(x => x.IsProtected).ToList();
-                    if (
-                        MessageBoxes.ProtectedItemsWarningQuestion(protectedTargets.Select(x => x.DisplayName).ToArray()) ==
+                    if (await MessageBoxes.ProtectedItemsWarningQuestionAsync(protectedTargets.Select(x => x.DisplayName).ToArray()) ==
                         MessageBoxes.PressedButton.Cancel)
                         return;
 
@@ -202,29 +176,20 @@ namespace BulkCrapUninstaller.Functions
                 {
                     _lockApplication(true);
 
-                    IReadOnlyList<BulkUninstallEntry> taskEntries;
+                    var taskEntries = await BeginUninstallTaskWizard.ShowWizardAsync(
+                        MessageBoxes.DefaultOwner, targetList, allUninstallerList.ToList(), quiet);
 
-                    using (var wizard = new BeginUninstallTaskWizard())
-                    {
-                        wizard.Initialize(targetList, allUninstallerList.ToList(), quiet);
-
-                        wizard.StartPosition = FormStartPosition.CenterParent;
-                        if (wizard.ShowDialog(MessageBoxes.DefaultOwner) != DialogResult.OK || wizard.Results.Count == 0)
-                            return;
-
-                        taskEntries = wizard.Results;
-                    }
+                    if (taskEntries == null || taskEntries.Count == 0)
+                        return;
 
                     _visibleCallback(false);
-
-                    // No turning back at this point (kind of)
                     listRefreshNeeded = true;
 
                     if (_settings.MessagesRestorePoints != YesNoAsk.No)
                     {
                         try
                         {
-                            SystemRestore.BeginSysRestore(taskEntries.Count, true);
+                            await SystemRestore.BeginSysRestoreAsync(taskEntries.Count, true);
                         }
                         catch (Exception exception)
                         {
@@ -234,9 +199,9 @@ namespace BulkCrapUninstaller.Functions
 
                     if (_settings.ExternalEnable && _settings.ExternalPreCommands.IsNotEmpty())
                     {
-                        LoadingDialog.ShowDialog(
+                        await LoadingDialog.ShowDialogAsync(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePreUninstallCommands,
-                            controller => { RunExternalCommands(_settings.ExternalPreCommands, controller); });
+                            controller => RunExternalCommands(_settings.ExternalPreCommands, controller));
                     }
 
                     var status = UninstallManager.CreateBulkUninstallTask(taskEntries, GetConfiguration(quiet));
@@ -246,7 +211,9 @@ namespace BulkCrapUninstaller.Functions
                         : 1;
                     status.Start();
 
-                    UninstallProgressWindow.ShowUninstallDialog(status, entries => SearchForAndRemoveJunk(entries, allUninstallerList));
+                    await UninstallProgressWindow.ShowUninstallDialogAsync(
+                        status,
+                        entries => SearchForAndRemoveJunkAsync(entries, allUninstallerList));
 
                     var junkRemoveTargetsQuery = from bulkUninstallEntry in status.AllUninstallersList
                                                  where bulkUninstallEntry.CurrentStatus == UninstallStatus.Completed
@@ -255,26 +222,20 @@ namespace BulkCrapUninstaller.Functions
                                                            && !bulkUninstallEntry.UninstallerEntry.RegKeyStillExists())
                                                  select bulkUninstallEntry.UninstallerEntry;
 
-                    if (MessageBoxes.LookForJunkQuestion())
-                        SearchForAndRemoveJunk(junkRemoveTargetsQuery, allUninstallerList);
+                    if (await MessageBoxes.LookForJunkQuestionAsync())
+                        await SearchForAndRemoveJunkAsync(junkRemoveTargetsQuery, allUninstallerList);
 
                     if (_settings.ExternalEnable && _settings.ExternalPostCommands.IsNotEmpty())
                     {
-                        LoadingDialog.ShowDialog(
+                        await LoadingDialog.ShowDialogAsync(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePostUninstallCommands,
-                            controller => { RunExternalCommands(_settings.ExternalPostCommands, controller); });
+                            controller => RunExternalCommands(_settings.ExternalPostCommands, controller));
                     }
                 }
                 else
                 {
-                    MessageBoxes.NoUninstallersSelectedInfo();
+                    await MessageBoxes.NoUninstallersSelectedInfoAsync();
                 }
-            }
-            catch (ObjectDisposedException ex)
-            {
-                // ODE at CreateHandle can be caused by closing main window in the middle of the process
-                // It gets thrown at ShowDialog, it's safe to cancel the process at these points
-                if (ex.TargetSite?.Name != "CreateHandle") throw;
             }
             finally
             {
@@ -289,34 +250,24 @@ namespace BulkCrapUninstaller.Functions
 
         public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
         {
-            var query = from x in entries
-                        let item = entryGetter(x)
-                        orderby
-                            // For safety always run simple deletes last so that actual uninstallers have a chance to run
-                            item.UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete ascending,
-                            // Always run loud first so later user can have some time to watch cat pics
-                            item.IsSilentPossible ascending,
-                            // Updates usually get uninstalled by their parent uninstallers
-                            item.UninstallerEntry.IsUpdate ascending,
-                            // SysCmps and Protected usually get uninstalled by their parent, user-visible uninstallers
-                            item.UninstallerEntry.SystemComponent ascending,
-                            item.UninstallerEntry.IsProtected ascending,
-                            // Calculate number of digits (Floor of Log10 + 1) and divide it by 4 to create buckets of sizes
-                            Math.Round(Math.Floor(Math.Log10(item.UninstallerEntry.EstimatedSize.GetKbSize(true)) + 1) / 4) descending,
-                            // Prioritize Msi uninstallers because they tend to take the longest
-                            item.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec descending,
-                            // Final sorting to get things deterministic
-                            item.UninstallerEntry.EstimatedSize.GetKbSize(true) descending
-                        select x;
-            return query;
+            return from x in entries
+                   let item = entryGetter(x)
+                   orderby
+                       item.UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete ascending,
+                       item.IsSilentPossible ascending,
+                       item.UninstallerEntry.IsUpdate ascending,
+                       item.UninstallerEntry.SystemComponent ascending,
+                       item.UninstallerEntry.IsProtected ascending,
+                       Math.Round(Math.Floor(Math.Log10(item.UninstallerEntry.EstimatedSize.GetKbSize(true)) + 1) / 4) descending,
+                       item.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec descending,
+                       item.UninstallerEntry.EstimatedSize.GetKbSize(true) descending
+                   select x;
         }
 
-        public static IEnumerable<BulkUninstallEntry> SortIntelligently(List<BulkUninstallEntry> taskEntries)
-        {
-            return SortIntelligently(taskEntries, entry => entry);
-        }
+        public static IEnumerable<BulkUninstallEntry> SortIntelligently(List<BulkUninstallEntry> taskEntries) =>
+            SortIntelligently(taskEntries, entry => entry);
 
-        public void AdvancedUninstall(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
+        public async Task AdvancedUninstallAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
             IEnumerable<ApplicationUninstallerEntry> allUninstallers)
         {
             if (!TryGetUninstallLock()) return;
@@ -325,8 +276,7 @@ namespace BulkCrapUninstaller.Functions
             try
             {
                 _lockApplication(true);
-
-                listRefreshNeeded = SearchForAndRemoveJunk(selectedUninstallers, allUninstallers);
+                listRefreshNeeded = await SearchForAndRemoveJunkAsync(selectedUninstallers, allUninstallers);
             }
             finally
             {
@@ -337,14 +287,11 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        /// <summary>
-        ///     Returns true if things were actually removed, false if user cancelled the operation.
-        /// </summary>
-        private bool SearchForAndRemoveJunk(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
+        private async Task<bool> SearchForAndRemoveJunkAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
             IEnumerable<ApplicationUninstallerEntry> allUninstallers)
         {
             var junk = new List<IJunkResult>();
-            var error = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
+            var error = await LoadingDialog.ShowDialogAsync(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
                 dialogInterface =>
                 {
                     var allValidUninstallers = allUninstallers.Where(y => y.RegKeyStillExists());
@@ -354,7 +301,6 @@ namespace BulkCrapUninstaller.Functions
                     {
                         if (x.TotalCount <= 1)
                         {
-                            // Don't update the title label to uninstaller name when there's only one uninstaller
                             dialogInterface.SetMaximum(-1);
                         }
                         else
@@ -386,66 +332,55 @@ namespace BulkCrapUninstaller.Functions
                 return false;
             }
 
-            return ShowJunkWindow(junk);
+            return await ShowJunkWindowAsync(junk);
         }
 
-        private bool ShowJunkWindow(List<IJunkResult> junk)
+        private async Task<bool> ShowJunkWindowAsync(List<IJunkResult> junk)
         {
             if (!junk.Any(x => _settings.MessagesShowAllBadJunk || x.Confidence.GetRawConfidence() >= 0))
             {
-                MessageBoxes.NoJunkFoundInfo();
+                await MessageBoxes.NoJunkFoundInfoAsync();
                 return false;
             }
 
-            using (var junkWindow = new JunkRemoveWindow(junk))
+            var selectedJunk = await JunkRemoveWindow.ShowJunkDialogAsync(MessageBoxes.DefaultOwner, junk);
+            if (selectedJunk == null)
+                return false;
+
+            var junkList = selectedJunk.ToList();
+            if (!await CheckForRunningProcessesBeforeCleanupAsync(junkList))
+                return false;
+
+            await LoadingDialog.ShowDialogAsync(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
             {
-                if (junkWindow.ShowDialog() != DialogResult.OK) return false;
+                controller.SetMaximum(junkList.Count);
+                var itemsRemoved = 0;
 
-                var selectedJunk = junkWindow.SelectedJunk.ToList();
+                var sortedJunk = from item in junkList
+                                 orderby item is RunProcessJunk descending,
+                                         item is StartupJunkNode descending
+                                 select item;
 
-                if (!CheckForRunningProcessesBeforeCleanup(selectedJunk)) return false;
-
-                //Removing the junk
-                LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
+                foreach (var junkNode in sortedJunk)
                 {
-                    var top = selectedJunk.Count;
-                    controller.SetMaximum(top);
-                    var itemsRemoved = 0; // current value
+                    controller.SetProgress(itemsRemoved++);
 
-                    var sortedJunk = from item in selectedJunk
-                                         // Run commands before deleting any files or reg keys to avoid missing files
-                                     orderby item is RunProcessJunk descending,
-                                     // Need to stop and unregister service before deleting its exe
-                                             item is StartupJunkNode descending
-                                     select item;
-
-                    foreach (var junkNode in sortedJunk)
+                    if (_settings.AdvancedSimulate)
                     {
-                        controller.SetProgress(itemsRemoved++);
-
-                        if (_settings.AdvancedSimulate)
-                        {
-                            Thread.Sleep(100);
-                        }
-                        else
-                        {
-                            try
-                            {
-                                junkNode.Delete();
-                            }
-                            catch (Exception ex)
-                            {
-                                Console.WriteLine("Exception while removing junk: " + ex);
-                            }
-                        }
+                        Thread.Sleep(100);
                     }
-                });
+                    else
+                    {
+                        try { junkNode.Delete(); }
+                        catch (Exception ex) { Console.WriteLine("Exception while removing junk: " + ex); }
+                    }
+                }
+            });
 
-                return true;
-            }
+            return true;
         }
 
-        public void SearchForAndRemoveProgramFilesJunk(IEnumerable<ApplicationUninstallerEntry> allUninstallers)
+        public async Task SearchForAndRemoveProgramFilesJunkAsync(IEnumerable<ApplicationUninstallerEntry> allUninstallers)
         {
             if (!TryGetUninstallLock()) return;
 
@@ -454,15 +389,14 @@ namespace BulkCrapUninstaller.Functions
                 _lockApplication(true);
 
                 var junk = new List<IJunkResult>();
-                var error = LoadingDialog.ShowDialog(null, Localisable.LoadingDialogTitleLookingForJunk,
-                    x => junk.AddRange(JunkManager.FindProgramFilesJunk(allUninstallers.Where(y => y.RegKeyStillExists()).ToList())));
+                var error = await LoadingDialog.ShowDialogAsync(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
+                    _ => junk.AddRange(JunkManager.FindProgramFilesJunk(allUninstallers.Where(y => y.RegKeyStillExists()).ToList())));
 
                 if (error != null)
                     PremadeDialogs.GenericError(error);
                 else
-                    ShowJunkWindow(junk);
+                    await ShowJunkWindowAsync(junk);
             }
-            catch (ObjectDisposedException) { }
             finally
             {
                 ReleaseUninstallLock();
@@ -470,7 +404,7 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        public void UninstallUsingMsi(MsiUninstallModes mode,
+        public async Task UninstallUsingMsiAsync(MsiUninstallModes mode,
             IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
             if (!TryGetUninstallLock()) return;
@@ -479,12 +413,11 @@ namespace BulkCrapUninstaller.Functions
             try
             {
                 _lockApplication(true);
-
                 var results = selectedUninstallers.Take(2).ToList();
 
                 if (results.Count != 1)
                 {
-                    MessageBoxes.CanSelectOnlyOneItemInfo();
+                    await MessageBoxes.CanSelectOnlyOneItemInfoAsync();
                     return;
                 }
 
@@ -492,17 +425,17 @@ namespace BulkCrapUninstaller.Functions
 
                 if (!_settings.AdvancedDisableProtection && selected.IsProtected)
                 {
-                    MessageBoxes.ProtectedItemError(selected.DisplayName);
+                    await MessageBoxes.ProtectedItemErrorAsync(selected.DisplayName);
                     return;
                 }
 
                 if (selected.BundleProviderKey.IsEmpty())
                 {
-                    MessageBoxes.UninstallMsiGuidMissing();
+                    await MessageBoxes.UninstallMsiGuidMissingAsync();
                     return;
                 }
 
-                if (!CheckForRunningProcessesBeforeUninstall(new[] { selected }, true))
+                if (!await CheckForRunningProcessesBeforeUninstallAsync(new[] { selected }, true))
                     return;
 
                 try
@@ -524,35 +457,32 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        public void UninstallFromDirectory(IEnumerable<ApplicationUninstallerEntry> allUninstallers)
+        public async Task UninstallFromDirectoryAsync(IEnumerable<ApplicationUninstallerEntry> allUninstallers)
         {
             if (!TryGetUninstallLock()) return;
             var listRefreshNeeded = false;
-
             var applicationUninstallerEntries = allUninstallers as IList<ApplicationUninstallerEntry> ?? allUninstallers.ToList();
 
             try
             {
-                var result = MessageBoxes.SelectFolder(Localisable.UninstallFromDirectory_FolderBrowse);
-
+                var result = await MessageBoxes.SelectFolderAsync(Localisable.UninstallFromDirectory_FolderBrowse);
                 if (result == null) return;
 
                 var items = new List<ApplicationUninstallerEntry>();
-                LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.UninstallFromDirectory_ScanningTitle,
+                await LoadingDialog.ShowDialogAsync(MessageBoxes.DefaultOwner, Localisable.UninstallFromDirectory_ScanningTitle,
                     _ => items.AddRange(DirectoryFactory.TryCreateFromDirectory(new DirectoryInfo(result), Array.Empty<string>())));
 
                 if (items.Count == 0)
                     items.AddRange(applicationUninstallerEntries.Where(x => PathTools.PathsEqual(result, x.InstallLocation)));
 
                 if (items.Count == 0)
-                    MessageBoxes.UninstallFromDirectoryNothingFound();
+                    await MessageBoxes.UninstallFromDirectoryNothingFoundAsync();
                 else
                 {
-
                     foreach (var item in items.ToList())
                     {
                         if (item.UninstallPossible && item.UninstallerKind != UninstallerType.SimpleDelete &&
-                            MessageBoxes.UninstallFromDirectoryUninstallerFound(item.DisplayName, item.UninstallString))
+                            await MessageBoxes.UninstallFromDirectoryUninstallerFoundAsync(item.DisplayName, item.UninstallString))
                         {
                             try { item.RunUninstaller(false, Settings.Default.AdvancedSimulate).WaitForExit(60000); }
                             catch (Exception ex) { PremadeDialogs.GenericError(ex); }
@@ -565,17 +495,15 @@ namespace BulkCrapUninstaller.Functions
                                 x => PathTools.PathsEqual(item.InstallLocation, x.InstallLocation)).ToList();
 
                             if (!found.Any()) continue;
-
                             items.Remove(item);
 
                             foreach (var entry in found)
                             {
                                 if (entry.UninstallPossible && entry.UninstallerKind != UninstallerType.SimpleDelete &&
-                                    MessageBoxes.UninstallFromDirectoryUninstallerFound(entry.DisplayName, entry.UninstallString))
+                                    await MessageBoxes.UninstallFromDirectoryUninstallerFoundAsync(entry.DisplayName, entry.UninstallString))
                                 {
                                     try { entry.RunUninstaller(false, Settings.Default.AdvancedSimulate).WaitForExit(60000); }
                                     catch (Exception ex) { PremadeDialogs.GenericError(ex); }
-
                                     listRefreshNeeded = true;
                                 }
                                 else
@@ -584,28 +512,28 @@ namespace BulkCrapUninstaller.Functions
                         }
                     }
 
-                    AdvancedUninstall(items, applicationUninstallerEntries.Where(
+                    ReleaseUninstallLock();
+                    _lockApplication(false);
+                    await AdvancedUninstallAsync(items, applicationUninstallerEntries.Where(
                         x => !items.Any(y => PathTools.PathsEqual(y.InstallLocation, x.InstallLocation))));
+                    return;
                 }
             }
             finally
             {
-                ReleaseUninstallLock();
+                if (Monitor.IsEntered(_uninstallLock))
+                    ReleaseUninstallLock();
                 _lockApplication(false);
                 if (listRefreshNeeded)
                     _initiateListRefresh();
             }
         }
 
-        /// <summary>
-        ///     Ask to self uninstall and do so if user agrees, else return and do nothing.
-        /// </summary>
-        internal void AskToSelfUninstall()
+        internal async Task AskToSelfUninstallAsync()
         {
-            if (MessageBoxes.SelfUninstallQuestion())
+            if (await MessageBoxes.SelfUninstallQuestionAsync())
             {
                 if (!TryGetUninstallLock()) return;
-
                 try
                 {
                     var fullPath = MessageBoxes.GetBundledFilePath("unins000.exe");
@@ -626,11 +554,9 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        private BulkUninstallConfiguration GetConfiguration(bool quiet)
-        {
-            return new BulkUninstallConfiguration(_settings.AdvancedDisableProtection, quiet, _settings.AdvancedSimulate,
+        private BulkUninstallConfiguration GetConfiguration(bool quiet) =>
+            new(_settings.AdvancedDisableProtection, quiet, _settings.AdvancedSimulate,
                 _settings.QuietAutoKillStuck, _settings.QuietRetryFailedOnce);
-        }
 
         private void ReleaseUninstallLock()
         {
@@ -646,7 +572,6 @@ namespace BulkCrapUninstaller.Functions
             for (var i = 0; i < lines.Length; i++)
             {
                 controller.SetProgress(i);
-
                 var line = lines[i];
                 try
                 {
@@ -658,18 +583,14 @@ namespace BulkCrapUninstaller.Functions
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(string.Format(Localisable.MessageBoxes_ExternalCommandFailed_Message, line)
-                                    + Localisable.MessageBoxes_Error_details + ex.Message,
+                    PremadeDialogs.GenericError(
                         Localisable.MessageBoxes_ExternalCommandFailed_Title,
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        string.Format(Localisable.MessageBoxes_ExternalCommandFailed_Message, line)
+                        + Localisable.MessageBoxes_Error_details + ex.Message);
                 }
             }
         }
 
-        /// <summary>
-        ///     Attempt to get the lock and display error popup if the process fails.
-        /// </summary>
-        /// <returns>True if lock was succesfully acquired, otherwise false.</returns>
         private bool TryGetUninstallLock()
         {
             if (Monitor.TryEnter(_uninstallLock))
@@ -682,7 +603,7 @@ namespace BulkCrapUninstaller.Functions
             return false;
         }
 
-        public static ICollection<ApplicationUninstallerEntry> GetApplicationsFromDirectories(
+        public static async Task<ICollection<ApplicationUninstallerEntry>> GetApplicationsFromDirectoriesAsync(
             IEnumerable<ApplicationUninstallerEntry> allUninstallers, ICollection<DirectoryInfo> results)
         {
             var output = new List<ApplicationUninstallerEntry>();
@@ -691,18 +612,16 @@ namespace BulkCrapUninstaller.Functions
             {
                 if (processed.Any(x => x.FullName.Contains(dir.FullName, StringComparison.InvariantCultureIgnoreCase)))
                     continue;
-
                 processed.Add(dir);
             }
 
             var exceptions = allUninstallers.Where(x => x.InstallLocation != null).ToList();
-
             var infoAdder = new InfoAdderManager();
+
             foreach (var dir in processed)
             {
                 var items = exceptions.Where(
-                    x => x.InstallLocation.Contains(dir.FullName, StringComparison.InvariantCultureIgnoreCase))
-                    .ToList();
+                    x => x.InstallLocation.Contains(dir.FullName, StringComparison.InvariantCultureIgnoreCase)).ToList();
 
                 if (items.Count > 0)
                 {
@@ -713,10 +632,10 @@ namespace BulkCrapUninstaller.Functions
                 var res = DirectoryFactory.TryCreateFromDirectory(dir, exceptions).ToList();
                 if (res.Count == 0)
                 {
-                    MessageBox.Show(
-                        string.Format(Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Message,
-                            dir.FullName), Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Title,
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    await CustomMessageBox.ShowDialogAsync(MessageBoxes.DefaultOwner, new CmbBasicSettings(
+                        Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Title,
+                        string.Format(Localisable.Uninstaller_GetApplicationsFromDirectories_NothingFound_Message, dir.FullName),
+                        string.Empty, CmbIconKind.Warning, Buttons.ButtonOk));
                     continue;
                 }
 
@@ -730,7 +649,7 @@ namespace BulkCrapUninstaller.Functions
             return output;
         }
 
-        public void Modify(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
+        public async Task ModifyAsync(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
             if (!TryGetUninstallLock()) return;
             var listRefreshNeeded = false;
@@ -738,12 +657,11 @@ namespace BulkCrapUninstaller.Functions
             try
             {
                 _lockApplication(true);
-
                 var results = selectedUninstallers.Take(2).ToList();
 
                 if (results.Count != 1)
                 {
-                    MessageBoxes.CanSelectOnlyOneItemInfo();
+                    await MessageBoxes.CanSelectOnlyOneItemInfoAsync();
                     return;
                 }
 
@@ -751,17 +669,17 @@ namespace BulkCrapUninstaller.Functions
 
                 if (!_settings.AdvancedDisableProtection && selected.IsProtected)
                 {
-                    MessageBoxes.ProtectedItemError(selected.DisplayName);
+                    await MessageBoxes.ProtectedItemErrorAsync(selected.DisplayName);
                     return;
                 }
 
                 if (string.IsNullOrEmpty(selected.ModifyPath))
                 {
-                    MessageBoxes.ModifyCommandMissing();
+                    await MessageBoxes.ModifyCommandMissingAsync();
                     return;
                 }
 
-                if (!CheckForRunningProcessesBeforeUninstall(new[] { selected }, true))
+                if (!await CheckForRunningProcessesBeforeUninstallAsync(new[] { selected }, true))
                     return;
 
                 try

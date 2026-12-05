@@ -26,7 +26,7 @@
     <Setting Name="AdvancedIntelligentUninstallerSorting" Provider="PortableSettingsProvider.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
-    <Setting Name="WindowState" Provider="PortableSettingsProvider.PortableSettingsProvider" Type="System.Windows.Forms.FormWindowState" Scope="User">
+    <Setting Name="WindowState" Provider="PortableSettingsProvider.PortableSettingsProvider" Type="Klocman.AppWindowStateMode" Scope="User">
       <Value Profile="(Default)">Normal</Value>
     </Setting>
     <Setting Name="UninstallerListViewState" Provider="PortableSettingsProvider.PortableSettingsProvider" Roaming="true" Type="System.String" Scope="User">
@@ -107,7 +107,7 @@
     <Setting Name="AdvancedDisplayOrphans" Provider="PortableSettingsProvider.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
-    <Setting Name="UninstallerListSortOrder" Provider="PortableSettingsProvider.PortableSettingsProvider" Roaming="true" Type="System.Windows.Forms.SortOrder" Scope="User">
+    <Setting Name="UninstallerListSortOrder" Provider="PortableSettingsProvider.PortableSettingsProvider" Roaming="true" Type="Klocman.ListSortOrder" Scope="User">
       <Value Profile="(Default)">None</Value>
     </Setting>
     <Setting Name="UninstallerListSortColumn" Provider="PortableSettingsProvider.PortableSettingsProvider" Roaming="true" Type="System.Int32" Scope="User">

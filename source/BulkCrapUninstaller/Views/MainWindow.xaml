@@ -1,0 +1,230 @@
+<Window
+    x:Class="BulkCrapUninstaller.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:BulkCrapUninstaller.Views.Controls"
+    xmlns:kt="using:Klocman.Controls"
+    xmlns:stm="using:SimpleTreeMap.WinUI"
+    xmlns:utui="using:UninstallTools.Controls"
+    Title="Bulk Crap Uninstaller">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Menu Bar -->
+        <MenuBar Grid.Row="0">
+            <MenuBarItem Title="File">
+                <MenuFlyoutItem x:Name="MenuRefresh" Text="Refresh list" Click="RefreshList_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="F5" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Name="MenuUninstallFromDir" Text="Uninstall from directory..." Click="UninstallFromDirectory_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Name="MenuOpenList" Text="Open uninstall list..." Click="OpenUninstallList_Click" />
+                <MenuFlyoutItem x:Name="MenuClearList" Text="Clear loaded uninstall list" Click="ClearUninstallList_Click" />
+                <MenuFlyoutItem x:Name="MenuExportSelected" Text="Export selected items..." Click="ExportSelected_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="Restart BCUninstaller" Click="RestartApp_Click" />
+                <MenuFlyoutItem Text="Exit" Click="Exit_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Menu" Key="F4" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+            </MenuBarItem>
+
+            <MenuBarItem Title="View">
+                <MenuFlyoutItem Text="Select all" Click="SelectAll_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="A" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem Text="Deselect all" Click="DeselectAll_Click" />
+                <MenuFlyoutItem Text="Invert selection" Click="InvertSelection_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="I" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutSeparator />
+                <ToggleMenuFlyoutItem x:Name="MenuUseCheckboxes" Text="Use checkboxes" />
+                <ToggleMenuFlyoutItem x:Name="MenuUseGroups" Text="Show groups" />
+                <ToggleMenuFlyoutItem x:Name="MenuShowToolbar" Text="Show toolbar" />
+                <ToggleMenuFlyoutItem x:Name="MenuShowSidebar" Text="Show filters sidebar" />
+                <ToggleMenuFlyoutItem x:Name="MenuShowStatusbar" Text="Show status bar" />
+                <ToggleMenuFlyoutItem x:Name="MenuShowTreeMap" Text="Show size TreeMap" />
+                <ToggleMenuFlyoutItem x:Name="MenuShowLegend" Text="Show color legend" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="Autosize columns" Click="AutosizeColumns_Click" />
+                <MenuFlyoutItem Text="Reset columns" Click="ResetColumns_Click" />
+            </MenuBarItem>
+
+            <MenuBarItem Title="Operations">
+                <MenuFlyoutItem x:Name="MenuUninstall" Text="Uninstall" Click="Uninstall_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="U" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Name="MenuUninstallQuiet" Text="Uninstall quietly" Click="UninstallQuiet_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control,Shift" Key="U" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Name="MenuModify" Text="Modify / Repair" Click="Modify_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Name="MenuProperties" Text="Properties..." Click="Properties_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Menu" Key="Enter" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Name="MenuOpenLocation" Text="Open install folder" Click="OpenInstallLocation_Click" />
+                <MenuFlyoutItem x:Name="MenuOpenRegedit" Text="Open registry key" Click="OpenRegedit_Click">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="R" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem x:Name="MenuOpenHomepage" Text="Open application homepage" Click="OpenHomepage_Click" />
+                <MenuFlyoutItem x:Name="MenuSearchOnline" Text="Search online" Click="SearchOnline_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutSubItem x:Name="MenuCopySub" Text="Copy to clipboard">
+                    <MenuFlyoutItem Text="Names" Click="CopyNames_Click" />
+                    <MenuFlyoutItem Text="Registry keys" Click="CopyRegKeys_Click" />
+                    <MenuFlyoutItem Text="Uninstall strings" Click="CopyUninstallStrings_Click" />
+                    <MenuFlyoutItem Text="GUIDs" Click="CopyGuids_Click" />
+                    <MenuFlyoutItem Text="Full information" Click="CopyFullInfo_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Custom pattern..." Click="CopyCustom_Click" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Name="MenuRate" Text="Rate selected application..." Click="RateSelected_Click" />
+            </MenuBarItem>
+
+            <MenuBarItem Title="Advanced">
+                <MenuFlyoutItem x:Name="MenuRename" Text="Rename entry..." Click="RenameSelected_Click" />
+                <MenuFlyoutItem x:Name="MenuCustomNote" Text="Edit custom note..." Click="CustomNote_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Name="MenuFindJunk" Text="Find and remove leftovers..." Click="FindJunk_Click" />
+                <MenuFlyoutItem x:Name="MenuProgramFilesOrphans" Text="Clean Program Files leftovers..." Click="CleanProgramFiles_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Name="MenuMsiUninstall" Text="Uninstall using Windows Installer (MSI)" Click="MsiUninstall_Click" />
+                <MenuFlyoutItem x:Name="MenuMsiQuiet" Text="Quiet uninstall via MSI" Click="MsiQuietUninstall_Click" />
+                <MenuFlyoutItem x:Name="MenuMsiRepair" Text="Repair via MSI" Click="MsiRepair_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="Create System Restore point..." Click="CreateRestorePoint_Click" />
+                <MenuFlyoutItem Text="Uninstall Bulk Crap Uninstaller..." Click="SelfUninstall_Click" />
+            </MenuBarItem>
+
+            <MenuBarItem Title="Tools">
+                <MenuFlyoutItem Text="Startup Manager..." Click="StartupManager_Click" />
+                <MenuFlyoutItem x:Name="MenuSettings" Text="Settings..." Click="Settings_Click" />
+                <MenuFlyoutItem Text="Run First-Start Setup Wizard..." Click="FirstStartWizard_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="Check for updates..." Click="CheckUpdates_Click" />
+                <MenuFlyoutItem Text="Clear caches" Click="ClearCaches_Click" />
+                <MenuFlyoutItem x:Name="MenuDebugTools" Text="Debug Tools..." Click="DebugWindow_Click" Visibility="Collapsed" />
+            </MenuBarItem>
+
+            <MenuBarItem Title="Help">
+                <MenuFlyoutItem Text="Help / Manual" Click="Help_Click" />
+                <MenuFlyoutItem Text="What's New" Click="News_Click" />
+                <MenuFlyoutItem Text="Send Feedback..." Click="Feedback_Click" />
+                <MenuFlyoutItem Text="Privacy Policy" Click="Privacy_Click" />
+                <MenuFlyoutItem Text="License" Click="License_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="About Bulk Crap Uninstaller" Click="About_Click" />
+            </MenuBarItem>
+        </MenuBar>
+
+        <!-- Toolbar -->
+        <CommandBar x:Name="MainCommandBar" Grid.Row="1" DefaultLabelPosition="Right" Background="Transparent">
+            <AppBarButton x:Name="ToolbarUninstall" Icon="Delete" Label="Uninstall" Click="Uninstall_Click" />
+            <AppBarButton x:Name="ToolbarUninstallQuiet" Icon="Clear" Label="Quiet Uninstall" Click="UninstallQuiet_Click" />
+            <AppBarButton x:Name="ToolbarModify" Icon="Edit" Label="Modify" Click="Modify_Click" />
+            <AppBarSeparator />
+            <AppBarButton x:Name="ToolbarRefresh" Icon="Refresh" Label="Refresh" Click="RefreshList_Click" />
+            <AppBarButton x:Name="ToolbarJunk" Icon="Find" Label="Leftovers" Click="FindJunk_Click" />
+            <AppBarButton x:Name="ToolbarStartup" Icon="Play" Label="Startup" Click="StartupManager_Click" />
+            <AppBarSeparator />
+            <AppBarButton x:Name="ToolbarSettings" Icon="Setting" Label="Settings" Click="Settings_Click" />
+            <AppBarButton x:Name="ToolbarAbout" Icon="Help" Label="About" Click="About_Click" />
+        </CommandBar>
+
+        <!-- Search Bar -->
+        <Grid Grid.Row="2" Padding="8,4" ColumnSpacing="8" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <utui:FilterEditor x:Name="SearchEditor" ShowAsSearch="True" />
+            <ToggleButton x:Name="SidebarToggleButton" Grid.Column="1" Content="Filters" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Main Workspace: Sidebar + ListView + TreeMap -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="270" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="SidebarContainer"
+                    Grid.Column="0"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,1,0"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                <Pivot>
+                    <PivotItem Header="View">
+                        <controls:PropertiesSidebar x:Name="SidebarView" />
+                    </PivotItem>
+                    <PivotItem Header="Filters">
+                        <controls:AdvancedFilters x:Name="FiltersPanel" />
+                    </PivotItem>
+                </Pivot>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition x:Name="TreeMapRow" Height="180" />
+                </Grid.RowDefinitions>
+
+                <controls:UninstallerListView x:Name="ListView" Grid.Row="0" />
+
+                <Border x:Name="TreeMapContainer"
+                        Grid.Row="1"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="2">
+                    <stm:TreeMapControl x:Name="TreeMap" />
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Grid x:Name="StatusBarGrid"
+              Grid.Row="4"
+              Padding="12,5"
+              ColumnSpacing="16"
+              Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+              BorderThickness="0,1,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="TotalCountTextBlock" Grid.Column="0" VerticalAlignment="Center" />
+            <TextBlock x:Name="SelectionStatusTextBlock" Grid.Column="1" VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusTextBlock" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+            <ProgressRing x:Name="BackgroundRefreshRing" Grid.Column="3" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
+        </Grid>
+
+        <!-- Splash / Busy Overlay -->
+        <kt:OverlaySplashControl x:Name="SplashOverlay" Grid.RowSpan="5" Visibility="Collapsed" />
+    </Grid>
+</Window>

@@ -7,15 +7,27 @@
 	
 	<ItemGroup>
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
-		<ProjectReference Include="..\ObjectListView\ObjectListView.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="Controls\**" />
+		<Compile Remove="Dialogs\**" />
+		<Compile Remove="Properties\Resources.Designer.cs" />
+		<EmbeddedResource Remove="Controls\**" />
+		<EmbeddedResource Remove="Dialogs\**" />
+		<EmbeddedResource Remove="Properties\Resources.resx" />
+		<None Remove="Controls\**" />
+		<None Remove="Dialogs\**" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+		<InternalsVisibleTo Include="UninstallTools.WinUI" />
+		<InternalsVisibleTo Include="BCUninstaller" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.VisualBasic" Version="10.3.0" />
+		<PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.1" />
 		<PackageReference Include="System.Management" Version="[8.*,9)" />
 		<PackageReference Include="TaskScheduler" Version="2.12.2" />
 	</ItemGroup>

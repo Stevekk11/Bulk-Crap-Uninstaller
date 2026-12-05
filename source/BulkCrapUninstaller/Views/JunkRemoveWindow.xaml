@@ -1,0 +1,102 @@
+<Window
+    x:Class="BulkCrapUninstaller.Views.JunkRemoveWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Leftover Removal">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="SelectionInfoTextBlock"
+                       Text="Review leftover files, folders, and registry entries found after uninstallation."
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <Button Content="Select Good+" Click="SelectGood_Click" />
+                <Button Content="All" Click="SelectAll_Click" />
+                <Button Content="None" Click="SelectNone_Click" />
+                <ToggleButton x:Name="ShowLowConfidenceToggle" Content="Show questionable" Click="ShowLowConfidence_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" Padding="10,6" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="" />
+                <TextBlock Grid.Column="1" Text="Confidence" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="2" Text="Application" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="3" Text="Type" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="4" Text="Item" FontWeight="SemiBold" />
+            </Grid>
+            <ListView x:Name="JunkListView"
+                      Grid.Row="1"
+                      SelectionMode="Extended"
+                      DoubleTapped="JunkListView_DoubleTapped">
+                <ListView.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="Open / Explore" Click="OpenSelected_Click" />
+                        <MenuFlyoutItem Text="Details..." Click="DetailsSelected_Click" />
+                        <MenuFlyoutItem Text="Copy path" Click="CopySelected_Click" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem Text="Check selected" Click="CheckHighlighted_Click" />
+                        <MenuFlyoutItem Text="Uncheck selected" Click="UncheckHighlighted_Click" />
+                    </MenuFlyout>
+                </ListView.ContextFlyout>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="2,4" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" MinWidth="0" Padding="0" HorizontalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding ConfidenceText}" VerticalAlignment="Center" Foreground="{Binding ConfidenceBrush}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="2" Text="{Binding ApplicationName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="3" Text="{Binding SourceName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="4" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="CreateBackupCheckBox" Content="Create backup in:" VerticalAlignment="Center" />
+            <TextBox x:Name="BackupDirTextBox" Grid.Column="1" VerticalAlignment="Center" />
+            <Button Content="Browse..." Grid.Column="2" Click="BrowseBackupDir_Click" />
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" Click="CancelButton_Click" MinWidth="100" />
+            <Button x:Name="DeleteButton" Content="Delete Selected" Click="DeleteButton_Click" Style="{ThemeResource AccentButtonStyle}" MinWidth="140" />
+        </StackPanel>
+    </Grid>
+</Window>

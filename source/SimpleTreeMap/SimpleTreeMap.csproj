@@ -5,6 +5,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\ObjectListView\ObjectListView.csproj" />
+		<Compile Remove="TreeMap.cs" />
+		<Compile Remove="TreeMap.Designer.cs" />
+		<EmbeddedResource Remove="TreeMap.resx" />
 	</ItemGroup>
 </Project>

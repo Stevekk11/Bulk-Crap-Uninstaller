@@ -6,16 +6,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Forms;
+using System.Threading.Tasks;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
+using Klocman.WinUI;
 using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.Tools
 {
     internal static class ImportExport
     {
-        public static void CopyToClipboard(IEnumerable<string> inputLines)
+        public static async Task CopyToClipboardAsync(IEnumerable<string> inputLines)
         {
             var text = string.Join("\r\n", inputLines.OrderBy(t => t).ToArray());
 
@@ -23,7 +24,7 @@ namespace BulkCrapUninstaller.Functions.Tools
             {
                 try
                 {
-                    Clipboard.SetText(text);
+                    PremadeDialogsWinUI.CopyText(text);
                 }
                 catch (Exception ex)
                 {
@@ -31,32 +32,22 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
             }
             else
-                MessageBoxes.NothingToCopy();
+                await MessageBoxes.NothingToCopyAsync();
         }
 
-        public static void CopyNamesToClipboard(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            CopyToClipboard(items.Select(z => z.DisplayName));
-        }
+        public static Task CopyNamesToClipboardAsync(IEnumerable<ApplicationUninstallerEntry> items)
+            => CopyToClipboardAsync(items.Select(z => z.DisplayName));
 
-        public static void CopyRegKeysToClipboard(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            CopyToClipboard(items.Select(z => z.RegistryPath));
-        }
+        public static Task CopyRegKeysToClipboardAsync(IEnumerable<ApplicationUninstallerEntry> items)
+            => CopyToClipboardAsync(items.Select(z => z.RegistryPath));
 
-        public static void CopyUninstallStringsToClipboard(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            CopyToClipboard(items.Select(z => z.UninstallString));
-        }
+        public static Task CopyUninstallStringsToClipboardAsync(IEnumerable<ApplicationUninstallerEntry> items)
+            => CopyToClipboardAsync(items.Select(z => z.UninstallString));
 
-        public static void CopyGuidsToClipboard(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            CopyToClipboard(items.Select(z => z.BundleProviderKey.ToString("B").ToUpperInvariant()));
-        }
+        public static Task CopyGuidsToClipboardAsync(IEnumerable<ApplicationUninstallerEntry> items)
+            => CopyToClipboardAsync(items.Select(z => z.BundleProviderKey.ToString("B").ToUpperInvariant()));
 
-        public static void CopyFullInformationToClipboard(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            CopyToClipboard(items.Select(z => z.ToLongString()));
-        }
+        public static Task CopyFullInformationToClipboardAsync(IEnumerable<ApplicationUninstallerEntry> items)
+            => CopyToClipboardAsync(items.Select(z => z.ToLongString()));
     }
 }

@@ -137,9 +137,9 @@ namespace BulkCrapUninstaller.Properties {
         [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider.PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("Normal")]
-        public global::System.Windows.Forms.FormWindowState WindowState {
+        public global::Klocman.AppWindowStateMode WindowState {
             get {
-                return ((global::System.Windows.Forms.FormWindowState)(this["WindowState"]));
+                return ((global::Klocman.AppWindowStateMode)(this["WindowState"]));
             }
             set {
                 this["WindowState"] = value;
@@ -516,9 +516,9 @@ namespace BulkCrapUninstaller.Properties {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("None")]
         [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
-        public global::System.Windows.Forms.SortOrder UninstallerListSortOrder {
+        public global::Klocman.ListSortOrder UninstallerListSortOrder {
             get {
-                return ((global::System.Windows.Forms.SortOrder)(this["UninstallerListSortOrder"]));
+                return ((global::Klocman.ListSortOrder)(this["UninstallerListSortOrder"]));
             }
             set {
                 this["UninstallerListSortOrder"] = value;

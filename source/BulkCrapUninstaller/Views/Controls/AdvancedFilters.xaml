@@ -1,0 +1,24 @@
+<UserControl
+    x:Class="BulkCrapUninstaller.Views.Controls.AdvancedFilters"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ut="using:UninstallTools.Controls">
+
+    <Grid RowSpacing="8" Padding="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <CommandBar Grid.Row="0" DefaultLabelPosition="Right" Background="Transparent">
+            <AppBarButton x:Name="OpenButton" Icon="OpenFile" Label="Open" Click="OpenButton_Click" />
+            <AppBarButton x:Name="SaveButton" Icon="Save" Label="Save" Click="SaveButton_Click" />
+            <AppBarButton x:Name="SaveDefaultButton" Icon="Pin" Label="Save as default" Click="SaveDefaultButton_Click" />
+            <AppBarButton x:Name="DeleteDefaultButton" Icon="Delete" Label="Delete default" Click="DeleteDefaultButton_Click" />
+            <AppBarButton x:Name="AddSelectedButton" Icon="Add" Label="Add selected" Click="AddSelectedButton_Click" />
+            <AppBarButton x:Name="CloseAdvancedButton" Icon="Back" Label="Basic filters" Click="CloseAdvancedButton_Click" />
+        </CommandBar>
+
+        <ut:UninstallListEditor x:Name="ListEditor" Grid.Row="1" />
+    </Grid>
+</UserControl>

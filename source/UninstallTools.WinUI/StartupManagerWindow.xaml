@@ -1,0 +1,130 @@
+<Window
+    x:Class="UninstallTools.Dialogs.StartupManagerWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:UninstallTools.Dialogs"
+    Title="Startup Manager - Bulk Crap Uninstaller">
+
+    <Grid RowSpacing="8" Padding="12" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ComboBox
+                x:Name="FilterComboBox"
+                Grid.Column="0"
+                MinWidth="170"
+                SelectedIndex="0"
+                SelectionChanged="FilterComboBox_SelectionChanged">
+                <ComboBoxItem Content="All items" />
+                <ComboBoxItem Content="Startup entries" />
+                <ComboBoxItem Content="Scheduled tasks" />
+                <ComboBoxItem Content="Browser helpers" />
+                <ComboBoxItem Content="Services" />
+            </ComboBox>
+
+            <TextBox
+                x:Name="SearchTextBox"
+                Grid.Column="1"
+                Width="220"
+                PlaceholderText="Search..."
+                TextChanged="SearchTextBox_TextChanged" />
+
+            <Button
+                x:Name="RefreshButton"
+                Grid.Column="3"
+                Content="Refresh"
+                Click="RefreshButton_Click" />
+
+            <Button
+                x:Name="ExportButton"
+                Grid.Column="4"
+                Content="Export..."
+                IsEnabled="False"
+                Click="ExportButton_Click" />
+        </Grid>
+
+        <!-- Column Headers -->
+        <Grid Grid.Row="1" Padding="12,4" ColumnSpacing="8" Background="{ThemeResource LayerFillColorAltBrush}" CornerRadius="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="26" />
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="80" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="Source" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="Enabled" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="4" Text="Command" FontWeight="SemiBold" />
+        </Grid>
+
+        <!-- ListView -->
+        <Grid Grid.Row="2">
+            <ListView
+                x:Name="StartupListView"
+                SelectionMode="Extended"
+                SelectionChanged="StartupListView_SelectionChanged"
+                DoubleTapped="StartupListView_DoubleTapped"
+                RightTapped="StartupListView_RightTapped">
+                <ListView.ContextFlyout>
+                    <MenuFlyout x:Name="EntryContextFlyout" Opening="EntryContextFlyout_Opening">
+                        <ToggleMenuFlyoutItem x:Name="EnableMenuItem" Text="Enabled" Click="EnableMenuItem_Click" />
+                        <ToggleMenuFlyoutItem x:Name="AllUsersMenuItem" Text="Run for all users" Click="AllUsersMenuItem_Click" />
+                        <MenuFlyoutItem x:Name="MoveToRegistryMenuItem" Text="Move to registry" Click="MoveToRegistryMenuItem_Click" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Name="RunCommandMenuItem" Text="Run command" Click="RunCommandMenuItem_Click" />
+                        <MenuFlyoutItem x:Name="OpenFileLocationMenuItem" Text="Open file location" Click="OpenFileLocationMenuItem_Click" />
+                        <MenuFlyoutItem x:Name="OpenLinkLocationMenuItem" Text="Open link / registry location" Click="OpenLinkLocationMenuItem_Click" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Name="CopyMenuItem" Text="Copy to clipboard" Click="CopyMenuItem_Click" />
+                        <MenuFlyoutItem x:Name="CreateBackupMenuItem" Text="Create backup..." Click="CreateBackupMenuItem_Click" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Name="DeleteMenuItem" Text="Delete" Click="DeleteMenuItem_Click" />
+                    </MenuFlyout>
+                </ListView.ContextFlyout>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:StartupEntryViewModel">
+                        <Grid ColumnSpacing="8" Padding="0,4" Opacity="{x:Bind RowOpacity, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26" />
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Image Grid.Column="0" Width="18" Height="18" Source="{x:Bind Icon, Mode=OneWay}" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ProgramName, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{x:Bind ParentShortName, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{x:Bind EnabledText, Mode=OneWay}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{x:Bind Command, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <StackPanel x:Name="LoadingOverlay" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Visibility="Collapsed">
+                <ProgressRing IsActive="True" />
+                <TextBlock x:Name="LoadingTextBlock" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Bottom bar -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button x:Name="CloseButton" Content="Close" Click="CloseButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

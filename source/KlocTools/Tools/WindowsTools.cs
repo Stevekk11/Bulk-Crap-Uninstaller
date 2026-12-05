@@ -13,7 +13,6 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
 using Klocman.Extensions;
 using Klocman.Native;
 using Microsoft.Win32;
@@ -501,25 +500,19 @@ namespace Klocman.Tools
         /// <summary>
         /// Flash a window to indicate a need of attention
         /// </summary>
-        public static bool FlashWindowEx(Form form)
+        public static bool FlashWindowEx(IntPtr hWnd, bool isFocused = false)
         {
-            var hWnd = form.Handle;
-            var fInfo = new NativeMethods.FLASHWINFO();
-
-            fInfo.cbSize = Convert.ToUInt32(Marshal.SizeOf(fInfo));
-            fInfo.hwnd = hWnd;
-            if (!form.Focused)
+            if (hWnd == IntPtr.Zero) return false;
+            var fInfo = new NativeMethods.FLASHWINFO
             {
-                fInfo.dwFlags = NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMERNOFG;
-                fInfo.uCount = uint.MaxValue;
-                fInfo.dwTimeout = 0;
-            }
-            else
-            {
-                fInfo.dwFlags = NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMER;
-                fInfo.uCount = 3;
-                fInfo.dwTimeout = 0;
-            }
+                cbSize = Convert.ToUInt32(Marshal.SizeOf<NativeMethods.FLASHWINFO>()),
+                hwnd = hWnd,
+                dwFlags = isFocused
+                    ? NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMER
+                    : NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMERNOFG,
+                uCount = isFocused ? 3u : uint.MaxValue,
+                dwTimeout = 0
+            };
 
             return NativeMethods.FlashWindowEx(ref fInfo);
         }

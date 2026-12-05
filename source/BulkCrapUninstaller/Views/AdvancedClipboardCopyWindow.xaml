@@ -1,0 +1,15 @@
+<ContentDialog
+    x:Class="BulkCrapUninstaller.Views.AdvancedClipboardCopyWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:BulkCrapUninstaller.Views.Controls"
+    Title="Copy Custom Information"
+    PrimaryButtonText="Copy"
+    CloseButtonText="Close"
+    DefaultButton="Primary"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick">
+
+    <Grid MinWidth="560" MinHeight="380">
+        <controls:AdvancedClipboardCopyControl x:Name="CopyControl" />
+    </Grid>
+</ContentDialog>

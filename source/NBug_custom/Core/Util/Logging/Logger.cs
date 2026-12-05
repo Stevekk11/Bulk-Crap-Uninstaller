@@ -8,7 +8,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq.Expressions;
-using NBug.Core.UI.Developer;
 using NBug.Core.Util.Exceptions;
 using NBug.Enums;
 
@@ -60,14 +59,6 @@ namespace NBug.Core.Util.Logging
         {
             Write(message, LoggerCategory.NBugError);
 
-            if (Settings.DisplayDeveloperUI)
-            {
-                using (var viewer = new InternalExceptionViewer())
-                {
-                    viewer.ShowDialog(new NBugRuntimeException(message));
-                }
-            }
-
             if (Settings.ThrowExceptions)
             {
                 throw new NBugRuntimeException(message);
@@ -78,14 +69,6 @@ namespace NBug.Core.Util.Logging
         internal static void Error(string message, Exception exception)
         {
             Write(message + Environment.NewLine + "Exception: " + exception, LoggerCategory.NBugError);
-
-            if (Settings.DisplayDeveloperUI)
-            {
-                using (var viewer = new InternalExceptionViewer())
-                {
-                    viewer.ShowDialog(exception);
-                }
-            }
 
             if (Settings.ThrowExceptions)
             {
@@ -98,14 +81,6 @@ namespace NBug.Core.Util.Logging
         {
             Write(message + " Misconfigured Property: " + ((MemberExpression) propertyExpression.Body).Member.Name,
                 LoggerCategory.NBugError);
-
-            if (Settings.DisplayDeveloperUI)
-            {
-                using (var viewer = new InternalExceptionViewer())
-                {
-                    viewer.ShowDialog(NBugConfigurationException.Create(propertyExpression, message));
-                }
-            }
 
             if (Settings.ThrowExceptions)
             {

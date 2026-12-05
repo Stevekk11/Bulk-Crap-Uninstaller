@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
@@ -47,21 +46,6 @@ namespace UninstallTools.Factory
         public string Filename { get; set; }
         public bool SerializeIcons { get; set; }
 
-        private static byte[] SerializeIcon(Icon ic)
-        {
-            using (var stream = new MemoryStream())
-            {
-                ic.Save(stream);
-                return stream.ToArray();
-            }
-        }
-
-        private static Icon DeserializeIcon(byte[] bytes)
-        {
-            using (var stream = new MemoryStream(bytes, false))
-                return new Icon(stream);
-        }
-
         public void Read()
         {
             try
@@ -78,7 +62,7 @@ namespace UninstallTools.Factory
                     var cacheEntry = group.Single();
 
                     if (SerializeIcons && cacheEntry.Icon != null)
-                        cacheEntry.Entry.IconBitmap = DeserializeIcon(cacheEntry.Icon);
+                        cacheEntry.Entry.IconBytes = cacheEntry.Icon;
 
                     Cache.Add(group.Key, cacheEntry.Entry);
                 }
@@ -95,7 +79,7 @@ namespace UninstallTools.Factory
         {
             SerializationTools.SerializeToXml(Filename, Cache.Select(x => new CacheEntry(
                 x.Value,
-                SerializeIcons && x.Value.IconBitmap != null ? SerializeIcon(x.Value.IconBitmap) : null))
+                SerializeIcons && x.Value.IconBytes != null ? x.Value.IconBytes : null))
                 .ToList());
         }
 

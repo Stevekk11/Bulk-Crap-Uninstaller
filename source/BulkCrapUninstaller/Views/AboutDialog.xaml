@@ -1,0 +1,44 @@
+<ContentDialog
+    x:Class="BulkCrapUninstaller.Views.AboutDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="About Bulk Crap Uninstaller"
+    PrimaryButtonText="Homepage"
+    SecondaryButtonText="License"
+    CloseButtonText="Close"
+    DefaultButton="Close"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick"
+    SecondaryButtonClick="ContentDialog_SecondaryButtonClick">
+
+    <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12" MinWidth="460">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <Image Source="ms-appx:///Resources/bcu_logo.png" Width="64" Height="64" />
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Bulk Crap Uninstaller" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="VersionTextBlock" Text="Version" Style="{ThemeResource BodyTextBlockStyle}" />
+                    <TextBlock x:Name="CopyrightTextBlock" Text="Copyright (c) Marcin Szeniak" Opacity="0.75" Style="{ThemeResource CaptionTextBlockStyle}" />
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock TextWrapping="Wrap"
+                       Text="Bulk Crap Uninstaller (BCUninstaller / BCU) is a free, open-source bulk program uninstaller licensed under the Apache License Version 2.0." />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="GitHub" Click="GithubButton_Click" />
+                <Button Content="Donate" Click="DonateButton_Click" />
+                <Button Content="Privacy Policy" Click="PrivacyButton_Click" />
+                <Button Content="Help" Click="HelpButton_Click" />
+                <Button Content="Send Feedback" Click="FeedbackButton_Click" />
+            </StackPanel>
+
+            <TextBlock Text="Third-party components &amp; notices" FontWeight="SemiBold" Margin="0,4,0,0" />
+            <TextBox x:Name="NoticesTextBox"
+                     IsReadOnly="True"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     MaxHeight="180"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

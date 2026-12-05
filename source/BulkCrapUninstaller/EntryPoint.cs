@@ -5,20 +5,17 @@
 
 using System;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
-using System.Windows.Forms;
-using BulkCrapUninstaller.Forms;
 using Klocman;
-using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
-using UninstallTools.Dialogs;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using WinRT;
 
 namespace BulkCrapUninstaller
 {
@@ -28,6 +25,7 @@ namespace BulkCrapUninstaller
 
         private const string MUTEX_NAME = @"Global\BCU-singleinstance";
         private static Mutex _mutex;
+        private static bool _launchStartupManager;
 
         [STAThread]
         public static void Main(string[] args)
@@ -47,9 +45,6 @@ namespace BulkCrapUninstaller
 
                 try
                 {
-                    Application.SetCompatibleTextRenderingDefault(false);
-                    Application.EnableVisualStyles();
-
                     _mutex = new Mutex(true, MUTEX_NAME, out var createdNew);
                     if (!createdNew)
                     {
@@ -60,16 +55,17 @@ namespace BulkCrapUninstaller
 
                     SetupDependancies();
 
-                    if(Properties.Settings.Default.WindowDpiAware)
-                        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+                    _launchStartupManager =
+                        args.Any(a => string.Equals(a, "/startupmanager", StringComparison.OrdinalIgnoreCase)) ||
+                        args.Any(a => string.Equals(a, "/sm", StringComparison.OrdinalIgnoreCase));
 
-                    var startupMgr = args.Contains("/startupmanager", StringComparison.OrdinalIgnoreCase) || 
-                                     args.Contains("/sm", StringComparison.OrdinalIgnoreCase);
-
-                    if (startupMgr)
-                        Application.Run(StartupManagerWindow.ShowManagerWindow());
-                    else
-                        Application.Run(new MainWindow());
+                    ComWrappersSupport.InitializeComWrappers();
+                    Application.Start(startParams =>
+                    {
+                        var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
+                        SynchronizationContext.SetSynchronizationContext(context);
+                        _ = new App(_launchStartupManager);
+                    });
                 }
                 finally
                 {
@@ -80,9 +76,17 @@ namespace BulkCrapUninstaller
 
         private static void ProcessShutdown()
         {
-            if (!IsRestarting && !_mutex.SafeWaitHandle.IsClosed)
-                _mutex.ReleaseMutex();
-            _mutex.Dispose();
+            try
+            {
+                if (!IsRestarting && _mutex != null && !_mutex.SafeWaitHandle.IsClosed)
+                    _mutex.ReleaseMutex();
+                _mutex?.Dispose();
+            }
+            catch (ApplicationException)
+            {
+                // Mutex not owned by current thread
+            }
+
             // If running as portable, delete any leftovers from the system
             if (!IsRestarting && !Program.IsInstalled && !Program.EnableDebug)
                 Program.StartLogCleaner();
@@ -94,8 +98,31 @@ namespace BulkCrapUninstaller
             {
                 IsRestarting = true;
 
-                _mutex.ReleaseMutex();
-                Application.Restart();
+                try
+                {
+                    if (_mutex != null && !_mutex.SafeWaitHandle.IsClosed)
+                        _mutex.ReleaseMutex();
+                }
+                catch (ApplicationException)
+                {
+                    // Ignore if already released
+                }
+
+                var exePath = Environment.ProcessPath;
+                if (string.IsNullOrEmpty(exePath))
+                    exePath = Process.GetCurrentProcess().MainModule?.FileName;
+
+                if (!string.IsNullOrEmpty(exePath))
+                {
+                    var args = Environment.GetCommandLineArgs().Skip(1)
+                        .Select(a => a.Contains(' ') ? $"\"{a}\"" : a);
+                    Process.Start(new ProcessStartInfo(exePath, string.Join(" ", args))
+                    {
+                        UseShellExecute = true
+                    });
+                }
+
+                Environment.Exit(0);
             }
             catch (Exception ex)
             {
@@ -104,31 +131,37 @@ namespace BulkCrapUninstaller
             }
         }
 
-
-
         private static void HandleBeingSecondInstance()
         {
             try
             {
-                var location = Assembly.GetAssembly(typeof(EntryPoint))!.Location;
-                if (location.EndsWith(".dll")) location = location.Substring(0, location.Length - 3) + "exe";
+                var location = Environment.ProcessPath;
+                if (string.IsNullOrEmpty(location))
+                {
+                    location = typeof(EntryPoint).Assembly.Location;
+                    if (location.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                        location = location[..^3] + "exe";
+                }
+
+                var currentPid = Environment.ProcessId;
                 var otherBcu = Process.GetProcesses().FirstOrDefault(x =>
                 {
+                    if (x.Id == currentPid) return false;
                     try
                     {
-                        return string.Equals(x.MainModule!.FileName, location, StringComparison.OrdinalIgnoreCase);
+                        return string.Equals(x.MainModule?.FileName, location, StringComparison.OrdinalIgnoreCase);
                     }
                     catch
                     {
                         return false;
                     }
                 });
-                var mainWind = otherBcu?.MainWindowHandle;
-                if (mainWind != null)
+
+                if (otherBcu != null && otherBcu.MainWindowHandle != IntPtr.Zero)
                 {
                     try
                     {
-                        NativeMethods.SetForegroundWindow(otherBcu.MainWindowHandle.ToInt32());
+                        NativeMethods.SetForegroundWindow(otherBcu.MainWindowHandle);
                     }
                     catch (Exception ex)
                     {
@@ -137,7 +170,12 @@ namespace BulkCrapUninstaller
                 }
                 else
                 {
-                    CustomMessageBox.ShowDialog(null, new CmbBasicSettings("BCUninstaller is already running", "BCUninstaller is already running", "You can start only one instance of BCUninstaller. Close previous instances and try again. If you don't see the BCUninstaller window or it's not responding, try closing it with Task Manager.", DrawingTools.ExtractAssociatedIcon(location), "OK"));
+                    CustomMessageBox.ShowDialogAsync(null, new CmbBasicSettings(
+                        "BCUninstaller is already running",
+                        "BCUninstaller is already running",
+                        "You can start only one instance of BCUninstaller. Close previous instances and try again. If you don't see the BCUninstaller window or it's not responding, try closing it with Task Manager.",
+                        CmbIconKind.Information,
+                        "OK")).GetAwaiter().GetResult();
                 }
             }
             catch (Exception ex)
@@ -149,7 +187,7 @@ namespace BulkCrapUninstaller
         private static class NativeMethods
         {
             [DllImport("user32.dll")]
-            public static extern int SetForegroundWindow(int hwnd);
+            public static extern bool SetForegroundWindow(IntPtr hWnd);
         }
 
         private static void SetupDependancies()
@@ -157,14 +195,6 @@ namespace BulkCrapUninstaller
             // Order is semi-important, prepare settings should go first.
             Program.PrepareSettings();
             CultureConfigurator.SetupCulture();
-            //try
-            //{
-            //    UpdateSystem.ProcessPendingUpdates();
-            //}
-            //catch (Exception ex)
-            //{
-            //    PremadeDialogs.GenericError(ex);
-            //}
         }
     }
 }

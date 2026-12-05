@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -299,15 +298,15 @@ namespace UninstallTools
         }
 
         /// <summary>
-        ///     Safely try to extract icon from specified file. Return null if failed.
+        ///     Safely try to extract icon bytes (.ico/.png) from specified file. Return null if failed.
         /// </summary>
-        internal static Icon TryExtractAssociatedIcon(string path)
+        internal static byte[] TryExtractAssociatedIconBytes(string path)
         {
             if (path != null && File.Exists(path))
             {
                 try
                 {
-                    return DrawingTools.ExtractAssociatedIcon(path);
+                    return IconTools.ExtractAssociatedIconBytes(path);
                 }
                 catch (Exception ex)
                 {

@@ -1,4 +1,4 @@
-using System.Drawing;
+using System;
 using System.IO;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -9,18 +9,29 @@ namespace BulkCrapUninstallerTests
     public class DrawingToolsTests
     {
         [TestMethod]
-        public void CreateOwnedIconFromHandle_ReturnsUsableClone()
+        public void GetSystemIconBytes_ReturnsValidIcoBytes()
         {
-            using var sourceIcon = SystemIcons.Application;
-            var handle = sourceIcon.Handle;
+            var iconBytes = IconTools.GetSystemIconBytes(IconTools.IdiApplication);
 
-            using var ownedIcon = DrawingTools.CreateOwnedIconFromHandle(handle);
-            using var stream = new MemoryStream();
+            Assert.IsNotNull(iconBytes);
+            Assert.IsGreaterThan(0, iconBytes.Length);
+            // ICO header starts with reserved=0x0000, type=0x0001
+            Assert.AreEqual(0, iconBytes[0]);
+            Assert.AreEqual(0, iconBytes[1]);
+            Assert.AreEqual(1, iconBytes[2]);
+            Assert.AreEqual(0, iconBytes[3]);
+        }
 
-            ownedIcon.Save(stream);
+        [TestMethod]
+        public void ExtractAssociatedIconBytes_ReturnsBytesForNotepadExe()
+        {
+            var notepadPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "notepad.exe");
+            Assert.IsTrue(File.Exists(notepadPath));
 
-            Assert.IsGreaterThan(0, stream.Length);
-            Assert.AreEqual(sourceIcon.Size, ownedIcon.Size);
+            var iconBytes = IconTools.ExtractAssociatedIconBytes(notepadPath);
+
+            Assert.IsNotNull(iconBytes);
+            Assert.IsGreaterThan(0, iconBytes.Length);
         }
     }
 }

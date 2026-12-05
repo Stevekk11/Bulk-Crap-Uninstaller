@@ -1,0 +1,17 @@
+<ContentDialog
+    x:Class="BulkCrapUninstaller.Views.CustomNoteDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    PrimaryButtonText="OK"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary">
+
+    <TextBox
+        x:Name="NoteTextBox"
+        AcceptsReturn="True"
+        TextWrapping="Wrap"
+        MinWidth="380"
+        MinHeight="110"
+        MaxHeight="260"
+        ScrollViewer.VerticalScrollBarVisibility="Auto" />
+</ContentDialog>

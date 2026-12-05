@@ -6,9 +6,8 @@
 
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Windows.Forms;
 using Microsoft.Win32.Interop;
 using NBug.Core.Reporting;
 using NBug.Core.UI;
@@ -32,17 +31,24 @@ namespace NBug
         // Using delegates to make sure that static constructor gets called on delegate access
 
         /// <summary>
-        ///     Used for handling WinForms exceptions bound to the UI thread.
-        ///     Handles the <see cref="Application.ThreadException" /> events in <see cref="System.Windows.Forms" /> namespace.
+        ///     Report an exception caught by a UI framework unhandled-exception hook (e.g., WinUI 3).
         /// </summary>
-        public static ThreadExceptionEventHandler ThreadException
+        public static ExecutionFlow ReportUnhandledUiException(Exception ex)
         {
-            get
+            if (HandleOutdatedWindowsCrash(ex)) return ExecutionFlow.BreakExecution;
+            if (HandleMissingApplicationFiles(ex)) return ExecutionFlow.BreakExecution;
+
+            if (Settings.HandleExceptions)
             {
+                Logger.Trace("Starting to handle an unhandled UI exception.");
+                var executionFlow = new BugReport().Report(ex, ExceptionThread.Main);
+                if (executionFlow == ExecutionFlow.BreakExecution)
                 {
-                    return ThreadExceptionHandler;
+                    Environment.Exit(0);
                 }
+                return executionFlow;
             }
+            return ExecutionFlow.ContinueExecution;
         }
 
         /// <summary>
@@ -52,30 +58,6 @@ namespace NBug
         public static UnhandledExceptionEventHandler UnhandledException
         {
             get { return UnhandledExceptionHandler; }
-        }
-
-        /// <summary>
-        ///     Used for handling WinForms exceptions bound to the UI thread.
-        ///     Handles the <see cref="Application.ThreadException" /> events in <see cref="System.Windows.Forms" /> namespace.
-        /// </summary>
-        /// <param name="sender">Exception sender object.</param>
-        /// <param name="e">Real exception is in: e.Exception</param>
-        private static void ThreadExceptionHandler(object sender, ThreadExceptionEventArgs e)
-        {
-            if (HandleOutdatedWindowsCrash(e.Exception)) return;
-            if (HandleMissingApplicationFiles(e.Exception)) return;
-
-            if (Settings.HandleExceptions)
-            {
-                Logger.Trace("Starting to handle a System.Windows.Forms.Application.ThreadException.");
-
-                // WinForms UI thread exceptions do not propagate to more general handlers unless: Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-                var executionFlow = new BugReport().Report(e.Exception, ExceptionThread.UI_WinForms);
-                if (executionFlow == ExecutionFlow.BreakExecution)
-                {
-                    Environment.Exit(0);
-                }
-            }
         }
 
         /// <summary>
@@ -109,9 +91,10 @@ namespace NBug
             {
                 if (dnfe.Message.Contains(@"'api-ms-win-core-com-l1-1-0.dll'"))
                 {
-                    MessageBox.Show("It seems like you're running an unsupported version of Windows. Please make sure you have all of the latest Windows service packs and updates installed and try again.\n\n" +
-                                    "If updating didn't help you may need to use an older version of BCUninstaller. Check the README.md file for more information.",
-                                    "Unsupported Windows Version", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    NativeMessageBox(IntPtr.Zero,
+                        "It seems like you're running an unsupported version of Windows. Please make sure you have all of the latest Windows service packs and updates installed and try again.\n\n" +
+                        "If updating didn't help you may need to use an older version of BCUninstaller. Check the README.md file for more information.",
+                        "Unsupported Windows Version", 0x00000010);
                     // Do not let NBug handle this, it only clogs up the error reports
                     Environment.Exit((int)ResultWin32.ERROR_DLL_NOT_FOUND);
                     return true;
@@ -172,14 +155,18 @@ namespace NBug
 
             void ShowMessage(string filename)
             {
-                MessageBox.Show("It seems like some of the BCUninstaller files are missing or inaccessible. " +
-                                "Please make sure you have all of the BCUninstaller files in the same directory and " +
-                                "that your antivirus or other software is not preventing BCU from running.\n\n" +
-                                "Could not access file: " + filename,
-                    "Missing or inaccessible BCUninstaller files", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                NativeMessageBox(IntPtr.Zero,
+                    "It seems like some of the BCUninstaller files are missing or inaccessible. " +
+                    "Please make sure you have all of the BCUninstaller files in the same directory and " +
+                    "that your antivirus or other software is not preventing BCU from running.\n\n" +
+                    "Could not access file: " + filename,
+                    "Missing or inaccessible BCUninstaller files", 0x00000010);
                 // Do not let NBug handle this, it only clogs up the error reports
                 Environment.Exit((int)ResultWin32.ERROR_DLL_NOT_FOUND);
             }
         }
+
+        [DllImport("user32.dll", EntryPoint = "MessageBoxW", CharSet = CharSet.Unicode)]
+        private static extern int NativeMessageBox(IntPtr hWnd, string text, string caption, uint type);
     }
 }

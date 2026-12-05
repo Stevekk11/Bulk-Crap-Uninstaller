@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
@@ -325,7 +324,8 @@ namespace UninstallTools
 
         internal string RawDisplayName { get; set; }
 
-        internal Icon IconBitmap { get; set; }
+        [XmlIgnore]
+        public byte[] IconBytes { get; internal set; }
 
         /// <summary>
         ///     Check if the install location is not empty and is not a system directory
@@ -378,9 +378,9 @@ namespace UninstallTools
             _certificateValid = v;
         }
 
-        public Icon GetIcon()
+        public byte[] GetIconBytes()
         {
-            return IconBitmap;
+            return IconBytes;
         }
 
         /// <summary>

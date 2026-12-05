@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
-using System.Windows.Forms;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
 using UniversalUninstaller.Properties;
 
 namespace UniversalUninstaller
@@ -26,9 +28,6 @@ namespace UniversalUninstaller
         [STAThread]
         private static int Main()
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-
             var args = Environment.GetCommandLineArgs().Skip(1).ToList();
 
             if (args.Any(x => x.Equals("/q", StringComparison.OrdinalIgnoreCase)))
@@ -61,18 +60,25 @@ namespace UniversalUninstaller
 
             if (!_quietMode)
             {
-                var uninstallWindow = new UninstallSelection(dir);
-                Application.Run(uninstallWindow);
-                if (uninstallWindow.WasCancelled)
+                App app = null;
+                WinRT.ComWrappersSupport.InitializeComWrappers();
+                Application.Start(_ =>
+                {
+                    var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
+                    SynchronizationContext.SetSynchronizationContext(context);
+                    app = new App(dir);
+                });
+
+                if (app?.WasCancelled == true)
                     return 1;
-                if (uninstallWindow.DeleteFailed)
+                if (app?.DeleteFailed == true)
                     return 161;
             }
             else
             {
                 try
                 {
-                    DeleteItems(new[] {dir});
+                    DeleteItems(new[] { dir });
                 }
                 catch (Exception exception)
                 {
@@ -121,18 +127,11 @@ namespace UniversalUninstaller
             baseDir.Delete();
         }
 
-        /// <summary>
-        /// FileSystemInfo.Delete is non-blocking, so we have to wait until it finished 
-        /// before deleting the owning directory to prevent dir not empty exceptions.
-        /// </summary>
         private static void WaitForDirEmpty(DirectoryInfo baseDir)
         {
             do Thread.Sleep(100); while (baseDir.GetFileSystemInfos().Any());
         }
 
-        /// <summary>
-        /// FileSystemInfo.Delete throws access denied if file or dir is read only.
-        /// </summary>
         private static void ClearReadOnlyFlag(FileSystemInfo info)
         {
             info.Attributes &= ~FileAttributes.ReadOnly;
@@ -142,8 +141,13 @@ namespace UniversalUninstaller
         {
             if (_quietMode) return;
 
-            MessageBox.Show(Localisation.Program_ShowInvalidArgsBox_Message,
-                Localisation.Program_ShowInvalidArgsBox_Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            NativeMessageBox(IntPtr.Zero,
+                Localisation.Program_ShowInvalidArgsBox_Message,
+                Localisation.Program_ShowInvalidArgsBox_Title,
+                0x00000040);
         }
+
+        [DllImport("user32.dll", EntryPoint = "MessageBoxW", CharSet = CharSet.Unicode)]
+        private static extern int NativeMessageBox(IntPtr hWnd, string text, string caption, uint type);
     }
 }

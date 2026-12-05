@@ -4,14 +4,16 @@
 */
 
 using System;
-using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Windows.Forms;
-using BulkCrapUninstaller.Forms;
+using System.Threading.Tasks;
+using BulkCrapUninstaller.Functions.ApplicationList;
 using BulkCrapUninstaller.Properties;
+using BulkCrapUninstaller.Views;
+using Klocman;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
+using Klocman.WinUI;
+using Windows.Graphics;
 
 namespace BulkCrapUninstaller.Functions.Tools
 {
@@ -35,56 +37,43 @@ namespace BulkCrapUninstaller.Functions.Tools
 #endif
             if (Selected.Settings.MiscFirstRun) return;
 
-            if (Selected.Settings.WindowSize.Width >= _mainWindow.MinimumSize.Width &&
-                Selected.Settings.WindowSize.Height >= _mainWindow.MinimumSize.Height &&
+            var appWindow = _mainWindow.GetAppWindow();
+            if (appWindow != null &&
+                Selected.Settings.WindowSize.Width >= 600 &&
+                Selected.Settings.WindowSize.Height >= 400 &&
                 !Selected.Settings.WindowPosition.IsEmpty)
             {
-                var targetRect = new Rectangle(Selected.Settings.WindowPosition, Selected.Settings.WindowSize);
-                if (Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(targetRect)))
+                var pos = Selected.Settings.WindowPosition;
+                var size = Selected.Settings.WindowSize;
+                if (WinUIWindowExtensions.IsRectVisibleOnAnyDisplay(pos.X, pos.Y, size.Width, size.Height))
                 {
-                    _mainWindow.Size = Selected.Settings.WindowSize;
-                    _mainWindow.Location = Selected.Settings.WindowPosition;
-
-                    _mainWindow.StartPosition = FormStartPosition.Manual;
-
-                    if (Selected.Settings.WindowState != FormWindowState.Minimized)
-                        _mainWindow.WindowState = Selected.Settings.WindowState;
+                    appWindow.MoveAndResize(new RectInt32(pos.X, pos.Y, size.Width, size.Height));
+                    if (Selected.Settings.WindowState != AppWindowStateMode.Minimized)
+                        _mainWindow.SetPresenterState(Selected.Settings.WindowState);
                 }
             }
 
-            if (!string.IsNullOrEmpty(Selected.Settings.UninstallerListViewState))
-            {
-                try
-                {
-                    _mainWindow.uninstallerObjectListView.RestoreState(
-                        Convert.FromBase64String(Selected.Settings.UninstallerListViewState));
-                }
-                catch (Exception)
-                {
-                    // Failed to load listview state, likely old version that used binaryformatter
-                }
-            }
+            var colState = ListViewColumnState.FromJson(Selected.Settings.UninstallerListViewState);
+            if (colState != null)
+                _mainWindow.UninstallerList.RestoreColumnState(colState);
         }
 
         public void LoadSorting()
         {
             try
             {
-                _mainWindow.uninstallerObjectListView.Sorting = Selected.Settings.UninstallerListSortOrder;
-                _mainWindow.uninstallerObjectListView.Sort(Selected.Settings.UninstallerListSortColumn);
+                _mainWindow.UninstallerList.Sort(
+                    Selected.Settings.UninstallerListSortColumn,
+                    Selected.Settings.UninstallerListSortOrder);
             }
             catch
             {
-                // OLV can throw a nullref
             }
         }
 
-        /// <summary>
-        ///     Ask user to reset settings. If user selects yes the settings are reset and application is restarted.
-        /// </summary>
-        public void ResetSettingsDialog()
+        public async Task ResetSettingsDialogAsync()
         {
-            if (MessageBoxes.ResetSettingsConfirmation() == MessageBoxes.PressedButton.Yes)
+            if (await MessageBoxes.ResetSettingsConfirmationAsync() == MessageBoxes.PressedButton.Yes)
             {
                 _resetSettings = true;
                 EntryPoint.Restart();
@@ -101,25 +90,28 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
                 catch (Exception ex)
                 {
-                    /*Failed to save settings, probably read only drive*/
                     PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
                 }
             }
             else
             {
-                Selected.Settings.WindowState = _mainWindow.WindowState;
-                if (_mainWindow.WindowState == FormWindowState.Normal)
+                var state = _mainWindow.GetPresenterState();
+                Selected.Settings.WindowState = state;
+                if (state == AppWindowStateMode.Normal)
                 {
-                    Selected.Settings.WindowSize = _mainWindow.Size;
-                    Selected.Settings.WindowPosition = _mainWindow.Location;
+                    var appWindow = _mainWindow.GetAppWindow();
+                    if (appWindow != null)
+                    {
+                        Selected.Settings.WindowSize = new System.Drawing.Size(appWindow.Size.Width, appWindow.Size.Height);
+                        Selected.Settings.WindowPosition = new System.Drawing.Point(appWindow.Position.X, appWindow.Position.Y);
+                    }
                 }
 
                 Selected.Settings.UninstallerListViewState =
-                    Convert.ToBase64String(_mainWindow.uninstallerObjectListView.SaveState());
+                    _mainWindow.UninstallerList.SaveColumnState().ToJson();
 
-                Selected.Settings.UninstallerListSortOrder = _mainWindow.uninstallerObjectListView.PrimarySortOrder;
-                Selected.Settings.UninstallerListSortColumn = _mainWindow.uninstallerObjectListView.Columns.IndexOf(
-                    _mainWindow.uninstallerObjectListView.PrimarySortColumn);
+                Selected.Settings.UninstallerListSortOrder = _mainWindow.UninstallerList.PrimarySortOrder;
+                Selected.Settings.UninstallerListSortColumn = (int)_mainWindow.UninstallerList.PrimarySortColumn;
                 Selected.Settings.MiscVersion = Program.AssemblyVersion.ToString();
 
                 try
@@ -128,7 +120,6 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
                 catch (Exception ex)
                 {
-                    /*Failed to save settings, probably read only drive*/
                     PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
                 }
             }

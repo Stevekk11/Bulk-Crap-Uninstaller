@@ -1,0 +1,90 @@
+<UserControl
+    x:Class="BulkCrapUninstaller.Views.Controls.UninstallerListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:BulkCrapUninstaller.Views.Controls"
+    xmlns:vm="using:BulkCrapUninstaller.ViewModels">
+
+    <UserControl.Resources>
+        <CollectionViewSource
+            x:Name="GroupedItemsSource"
+            IsSourceGrouped="True" />
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer
+            x:Name="HorizontalScroller"
+            HorizontalScrollMode="Auto"
+            HorizontalScrollBarVisibility="Auto"
+            VerticalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Disabled">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Column Headers -->
+                <Border
+                    Grid.Row="0"
+                    Background="{ThemeResource LayerFillColorAltBrush}"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1"
+                    ContextFlyout="{x:Bind HeaderContextFlyout}">
+                    <Grid x:Name="HeaderGrid" Height="32" />
+                </Border>
+
+                <!-- Virtualized ListView -->
+                <ListView
+                    x:Name="InnerListView"
+                    Grid.Row="1"
+                    SelectionMode="Extended"
+                    IsDoubleTapEnabled="True"
+                    ItemsSource="{x:Bind GroupedItemsSource.View, Mode=OneWay}"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    SelectionChanged="InnerListView_SelectionChanged"
+                    DoubleTapped="InnerListView_DoubleTapped"
+                    RightTapped="InnerListView_RightTapped"
+                    KeyDown="InnerListView_KeyDown">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="MinHeight" Value="28" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.GroupStyle>
+                        <GroupStyle HidesIfEmpty="True">
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate x:DataType="local:UninstallerGroupCollection">
+                                    <TextBlock
+                                        Text="{x:Bind HeaderText}"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                        Margin="8,6,8,2" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:UninstallerItemViewModel">
+                            <local:UninstallerRowPresenter />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Empty message overlay -->
+        <TextBlock
+            x:Name="EmptyMessageTextBlock"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="Collapsed"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource SubtitleTextBlockStyle}"
+            IsHitTestVisible="False" />
+    </Grid>
+</UserControl>

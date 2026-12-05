@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -383,19 +382,6 @@ namespace Klocman.Extensions
 
             baseStr = CultureInfo.GetCultureInfo("en-US").TextInfo.ToTitleCase(baseStr);
             return String.Join(String.Empty, baseStr.Split(new char[] { }, StringSplitOptions.RemoveEmptyEntries));
-        }
-
-        /// <summary>
-        ///     Calculate a StringFormat object from supplied ContentAlignment.
-        /// </summary>
-        public static StringFormat ToStringFormat(this ContentAlignment a)
-        {
-            var cFormat = new StringFormat();
-            var lNum = (int)Math.Log((double)a, 2);
-            cFormat.LineAlignment = (StringAlignment)(lNum / 4);
-            cFormat.Alignment = (StringAlignment)(lNum % 4);
-            cFormat.Trimming = StringTrimming.None;
-            return cFormat;
         }
 
         /// <summary>

@@ -3,10 +3,16 @@
 	<OutputType>Library</OutputType>
 	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	<OutputPath>bin</OutputPath>
+	<Platforms>x64;ARM64;AnyCPU</Platforms>
+	<EnableMsixTooling>false</EnableMsixTooling>
+	<AppxGeneratePriEnabled>false</AppxGeneratePriEnabled>
+	<EnablePriGenTooling>false</EnablePriGenTooling>
 	  <NoWarn>CA1707;CA1861</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />
+	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj">
+	  <PrivateAssets>all</PrivateAssets>
+	</ProjectReference>
 	<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
   </ItemGroup>
   <ItemGroup>

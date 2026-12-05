@@ -5,7 +5,7 @@
 
 using System;
 using System.IO;
-using System.Windows.Forms;
+using System.Threading.Tasks;
 using BulkCrapUninstaller.Properties;
 using Klocman.Forms;
 using Klocman.IO;
@@ -15,51 +15,40 @@ namespace BulkCrapUninstaller.Functions.Tools
 {
     internal static class SystemRestore
     {
-        /// <summary>
-        /// Currently running system restore number
-        /// </summary>
         private static long _currentRestoreId = long.MinValue;
 
-        /// <summary>
-        ///     Ask the user to begin system restore and do so if he accepts. Returns false if user decides to cancel the
-        ///     operation.
-        /// </summary>
-        /// <param name="count">How many items are being uninstalled</param>
-        /// <param name="displayMessage">If user should be asked to create the restore point. If false, always create</param>
-        /// <param name="owner">Window to show on top of</param>
-        public static bool BeginSysRestore(int count, bool displayMessage = true, Form owner = null)
+        public static async Task<bool> BeginSysRestoreAsync(int count, bool displayMessage = true, Window owner = null)
         {
             if (!SysRestore.SysRestoreAvailable()) return false;
 
             // If a restore is already running, do not start another one
             if (_currentRestoreId != long.MinValue) return true;
 
-            switch (displayMessage ? MessageBoxes.SysRestoreBeginQuestion() : MessageBoxes.PressedButton.Yes)
+            var choice = displayMessage ? await MessageBoxes.SysRestoreBeginQuestionAsync() : MessageBoxes.PressedButton.Yes;
+            switch (choice)
             {
                 case MessageBoxes.PressedButton.Yes:
-                    var error = LoadingDialog.ShowDialog(owner, Localisable.LoadingDialogTitleCreatingRestorePoint, x =>
-                    {
-                        EndSysRestore();
+                    var error = await LoadingDialog.ShowDialogAsync(owner ?? MessageBoxes.DefaultOwner,
+                        Localisable.LoadingDialogTitleCreatingRestorePoint, _ =>
+                        {
+                            EndSysRestore();
 
-                        var result = SysRestore.StartRestore(MessageBoxes.GetSystemRestoreDescription(count), out _currentRestoreId, 3);
-                        if (result < 0)
-                            throw new IOException(Localisable.SysRestoreGenericError);
-                    });
+                            var result = SysRestore.StartRestore(MessageBoxes.GetSystemRestoreDescription(count), out _currentRestoreId, 3);
+                            if (result < 0)
+                                throw new IOException(Localisable.SysRestoreGenericError);
+                        });
 
-                    return error == null ||
-                           MessageBoxes.SysRestoreContinueAfterError(error.Message) ==
+                    if (error == null)
+                        return true;
+
+                    return await MessageBoxes.SysRestoreContinueAfterErrorAsync(error.Message) ==
                            MessageBoxes.PressedButton.Yes;
 
                 default:
-                case MessageBoxes.PressedButton.No:
-                case MessageBoxes.PressedButton.Cancel:
                     return false;
             }
         }
 
-        /// <summary>
-        ///     Cancel running restore if any
-        /// </summary>
         public static void CancelSysRestore()
         {
             try

@@ -11,7 +11,6 @@ using System.IO;
 using System.Linq;
 using System.Resources;
 using System.Threading;
-using System.Windows.Forms;
 using FlaUI.Adapter.White;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
@@ -19,6 +18,7 @@ using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 using Klocman.Extensions;
 using Klocman.Tools;
+using Microsoft.UI.Windowing;
 using TestStack.White.UIItems;
 using TestStack.White.UIItems.Finders;
 using TestStack.White.WindowsAPI;
@@ -214,7 +214,9 @@ namespace UninstallerAutomatizer
 
         private static void SetWindowVisibility(IEnumerable<Window> windows, bool hide)
         {
-            var primaryScreenBounds = Screen.PrimaryScreen.Bounds;
+            var primaryScreenBounds = DisplayArea.Primary.OuterBounds;
+            var right = primaryScreenBounds.X + primaryScreenBounds.Width;
+            var bottom = primaryScreenBounds.Y + primaryScreenBounds.Height;
             foreach (var window in windows)
             {
                 try
@@ -222,7 +224,7 @@ namespace UninstallerAutomatizer
                     if (hide)
                     {
                         // Move window mostly off-screen. A part of it has to be on some screen for teststack to work properly.
-                        window.Move(primaryScreenBounds.Right - 1, primaryScreenBounds.Bottom - 1);
+                        window.Move(right - 1, bottom - 1);
                     }
                     else
                     {

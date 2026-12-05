@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -76,12 +75,12 @@ namespace UninstallTools.Factory
                     try
                     {
                         result.DisplayIcon = data["Logo"];
-                        result.IconBitmap = DrawingTools.IconFromImage(new Bitmap(data["Logo"]));
+                        result.IconBytes = File.ReadAllBytes(data["Logo"]);
                     }
                     catch
                     {
                         result.DisplayIcon = null;
-                        result.IconBitmap = null;
+                        result.IconBytes = null;
                     }
                 }
 

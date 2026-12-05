@@ -1,0 +1,82 @@
+<Window
+    x:Class="BulkCrapUninstaller.Views.PropertiesWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Properties">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Padding="10" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="4"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Image x:Name="AppIconImage" Width="32" Height="32" Stretch="Uniform" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="AppNameTextBlock" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="PublisherTextBlock" Style="{ThemeResource CaptionTextBlockStyle}" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ComboBox x:Name="InfoTypeComboBox" Grid.Column="2" MinWidth="150"
+                      SelectionChanged="InfoTypeComboBox_SelectionChanged" />
+        </Grid>
+
+        <CommandBar Grid.Row="1" DefaultLabelPosition="Right" Background="Transparent">
+            <AppBarButton x:Name="CopySelectedButton" Icon="Copy" Label="Copy" Click="CopySelected_Click" />
+            <AppBarButton x:Name="SaveButton" Icon="Save" Label="Save to file" Click="SaveToFile_Click" />
+            <AppBarButton x:Name="RefreshButton" Icon="Refresh" Label="Refresh" Click="Refresh_Click" />
+        </CommandBar>
+
+        <Grid Grid.Row="2" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" Padding="10,6" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="HeaderNameText" Text="Property" FontWeight="SemiBold" />
+                <TextBlock x:Name="HeaderValueText" Grid.Column="1" Text="Value" FontWeight="SemiBold" />
+            </Grid>
+            <ListView x:Name="PropertiesListView"
+                      Grid.Row="1"
+                      SelectionMode="Extended"
+                      DoubleTapped="PropertiesListView_DoubleTapped">
+                <ListView.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="Copy row" Click="CopySelected_Click" />
+                        <MenuFlyoutItem Text="Copy value" Click="CopyValue_Click" />
+                        <MenuFlyoutItem Text="Save to file..." Click="SaveToFile_Click" />
+                    </MenuFlyout>
+                </ListView.ContextFlyout>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="4,4" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Close" Click="CloseButton_Click" MinWidth="90" />
+        </StackPanel>
+    </Grid>
+</Window>

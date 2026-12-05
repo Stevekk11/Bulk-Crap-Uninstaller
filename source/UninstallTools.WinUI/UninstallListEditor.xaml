@@ -1,0 +1,100 @@
+<UserControl
+    x:Class="UninstallTools.Controls.UninstallListEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:UninstallTools.Controls">
+
+    <Grid RowSpacing="8" ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Filters list & actions -->
+        <Grid Grid.Column="0" RowSpacing="6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6">
+                <Button x:Name="AddFilterButton" Content="Add" Click="AddFilterButton_Click" />
+                <Button x:Name="RemoveFilterButton" Content="Remove" Click="RemoveFilterButton_Click" />
+                <Button x:Name="ImportFiltersButton" Content="Import..." Click="ImportFiltersButton_Click" />
+            </StackPanel>
+
+            <ListView
+                x:Name="FiltersListView"
+                Grid.Row="1"
+                SelectionMode="Single"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                CornerRadius="4"
+                SelectionChanged="FiltersListView_SelectionChanged">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:FilterListItemViewModel">
+                        <Grid ColumnSpacing="8" Padding="4,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ModeText, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="2" Text="{x:Bind ConditionCountText, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <!-- Right: Selected filter details & conditions -->
+        <Grid x:Name="FilterDetailsPanel" Grid.Column="1" RowSpacing="8" IsHitTestVisible="True">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="130" />
+                </Grid.ColumnDefinitions>
+                <TextBox
+                    x:Name="FilterNameTextBox"
+                    Grid.Column="0"
+                    Header="Filter name"
+                    TextChanged="FilterNameTextBox_TextChanged" />
+                <ComboBox
+                    x:Name="FilterTypeComboBox"
+                    Grid.Column="1"
+                    Header="Mode"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="FilterTypeComboBox_SelectionChanged">
+                    <ComboBoxItem Content="Include" />
+                    <ComboBoxItem Content="Exclude" />
+                </ComboBox>
+            </Grid>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                <Button x:Name="AddConditionButton" Content="+ Condition" Click="AddConditionButton_Click" />
+                <Button x:Name="RemoveConditionButton" Content="- Condition" Click="RemoveConditionButton_Click" />
+            </StackPanel>
+
+            <ListView
+                x:Name="ConditionsListView"
+                Grid.Row="2"
+                SelectionMode="Single"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                CornerRadius="4"
+                SelectionChanged="ConditionsListView_SelectionChanged" />
+
+            <local:FilterEditor
+                x:Name="FilterEditorControl"
+                Grid.Row="3" />
+        </Grid>
+    </Grid>
+</UserControl>
