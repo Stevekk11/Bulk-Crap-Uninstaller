@@ -4,7 +4,9 @@
 
 ### [:warning: Looking for maintainers :warning:](https://github.com/Klocman/Bulk-Crap-Uninstaller/discussions/289)
 
-# Bulk Crap Uninstaller
+# Bulk Crap Uninstaller (WinUI 3 Port)
+> **Note:** This fork (`Stevekk11/Bulk-Crap-Uninstaller`) ports the user interface from Windows Forms to **WinUI 3** (**Windows App SDK 1.7** on **.NET 8**, unpackaged self-contained) while reusing the existing core business logic (`UninstallTools`, `KlocTools`, `SimpleTreeMap`, `PortableSettingsProvider`, `NetSettingBinder`).
+
 Bulk Crap Uninstaller (or BCUninstaller) is a free (as in speech) program uninstaller. It excels at removing large amounts of applications with minimal user input. It can clean up leftovers, detect orphaned applications, run uninstallers according to premade lists, and much more! Even though BCU was made with IT pros in mind, it can be used by anyone with a basic understanding of how applications are installed/uninstalled in Windows.
 
 BCU is fully compatible with Windows Store Apps, Steam, Windows Features and has special support for many uninstalling systems (NSIS, InnoSetup, Msiexec, and many other). Check below for a full list of functions.
@@ -30,13 +32,11 @@ You can get the latest version from the releases page. Alternatively you can dow
 If you want to get the latest features and fixes as soon as they are available, you can download a nightly build from the [actions page](https://github.com/Klocman/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml).
 
 ## System requirements
-#### BCUninstaller v6
-- Earliest supported OS: Windows 10 (may work on Windows 7)
-- Requirements: .NET 8 desktop runtime (not needed for portable)
+#### BCUninstaller v6 (WinUI 3)
+- Earliest supported OS: Windows 10 version 1903 (build 18362) or Windows 11 (x64 / ARM64)
+- Requirements: .NET 8 desktop runtime (not needed for portable builds; Windows App SDK 1.7 is bundled self-contained as an unpackaged app)
 
-To get this version download the latest release from the links below.
-
-_*Note: Since none of the supported systems have x86 versions, v6 releases no longer include an x86 build. If you need one you can still compile it yourself, or you can use the AnyCPU build instead._
+_*Note: Unpackaged WinUI 3 builds require an explicit architecture (`x64` or `ARM64`; `AnyCPU` is not supported for running the WinUI 3 executables)._
 
 #### BCUninstaller v5
 - Earliest supported OS: Windows 7 SP1 with all Platform Updates (KB2670838, KB2533623, etc.)
@@ -60,8 +60,15 @@ To get this version compile the [legacy 4.x branch](https://github.com/Klocman/B
 Please check the [contribution](CONTRIBUTING.md) notes!
 
 ## Compiling
-Development is done on Visual Studio 2022. The solution should just load and build without doing anything extra, provided necessary VS features are installed.
-The installer is compiled with InnoSetup v6.4. To make a release you have to first run the `publish.bat` script.
+Development targets **.NET 8** (`net8.0-windows10.0.19041.0`) and **Windows App SDK 1.7** using Visual Studio 2022, JetBrains Rider, or MSBuild / .NET SDK (`Platform=x64` or `Platform=ARM64`).
+
+```powershell
+dotnet build source\BulkCrapUninstaller.sln -c Debug -p:Platform=x64
+```
+
+- When running or debugging `BulkCrapUninstaller` from an IDE (such as Visual Studio or JetBrains Rider), run the IDE as **Administrator**, because `BCUninstaller.exe` declares `requireAdministrator` in `source\app.manifest`.
+- Launch the generated executable (`BCUninstaller.exe`) rather than `dotnet exec BCUninstaller.dll` so the merged WinUI 3 / Windows App SDK side-by-side activation manifest is loaded.
+- The installer is compiled with InnoSetup v6.4. To make a release, run `publish.bat`.
 
 ## Screenshots
 ![preview](../gh-pages/assets/1.png)
